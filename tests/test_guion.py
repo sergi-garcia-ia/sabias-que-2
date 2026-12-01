@@ -153,6 +153,8 @@ class PruebasCli(unittest.TestCase):
         self.parches = [
             mock.patch.object(video, "CARPETA_SALIDA", Path(self.tmp.name) / "salida"),
             mock.patch.object(claude, "ruta_cli", return_value="/ruta/claude"),
+            # aislado de la ventana real (salida/.uso_claude.json la escriben las llamadas de verdad)
+            mock.patch.object(claude, "ARCHIVO_USO", Path(self.tmp.name) / ".uso_claude.json"),
             mock.patch.dict("os.environ", {"CLAUDE_OAUTH_TOKEN_FILE": str(self.token),
                                            "ANTHROPIC_API_KEY": "sk-no-debe-pasar"}),
         ]

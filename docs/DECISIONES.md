@@ -53,3 +53,40 @@
 - No se inventan precios: la voz va en créditos de ai33 hasta que se configure OPENSPEAKER_EUR_POR_CREDITO. USD_EUR por defecto 0,86 (aproximado, marcado como tal).
 - Resumen siempre con dos campos lado a lado, 7 y 30 días (elección de Sergi). Un gasto raro pausa la cola (no lo que ya corre) hasta que Sergi lo revise.
 - Autoarranque con tarea programada del usuario en vez de servicio de Windows: no pide administrador y corre en su sesión (necesita sus logins de Claude/ChatGPT).
+
+## Control de gasto desde el principio (2026-12-01)
+- Agentes = cualquier cosa que gasta ventana de suscripción (Claude Code, Codex, navegador). Máximo global por
+  archivos con bloqueo del SO en salida/.agentes/: funciona entre procesos y en Windows, y un proceso muerto
+  libera su hueco solo. Por defecto 2 (Sergi comparte las ventanas con otros agentes).
+- Verificación: el guion va ENTERO (verificar a medias no sirve). Ficha y lluvia de ideas: extracto repartido con
+  tope; para guiones de hasta ~10 min la ficha recibe lo mismo que antes (sin cambio de calidad).
+- Un límite de cuota o un corte de conexión NO es un error: se pausa con hora de reanudar y se relanza solo; los
+  puntos de control evitan repetir lo pagado. Por afirmación no se puede: la verificación es UNA llamada.
+- La estimación de % de ventana es orientativa: la ventana es compartida; se calibra con lo que sube en cada llamada
+  y, hasta tener medidas, con un supuesto visible (10 $ equivalentes = ventana llena).
+
+## Marca de agua y metadatos (2026-12-01)
+- La marca con el nombre del canal se quema en los píxeles en el encode final compartido
+  (`pipeline/exportacion.py`), en la misma pasada que los subtítulos si se queman ahí; no va
+  en una pista de superposición fácil de quitar. Alterna de posición cada 20–40 s con un
+  fundido corto, con un ciclo algo variado pero determinista por semilla del vídeo, y evita
+  la franja de subtítulos y el tercio inferior derecho (sello de lacre).
+- El nombre del canal (y la URL de YouTube, si está configurada) se escribe también en los
+  metadatos del archivo (title, artist, copyright, comment).
+- Cada canal puede apagarla o ajustar texto, intervalo y opacidad en `marca_agua`. Si el
+  nombre del canal stickman no está confirmado, se usa el nombre configurado y se avisa.
+
+## Incidencias y reglas fijas (2026-12-01)
+- El proceso de incidencias forma parte de la generación de cada vídeo. Cuando un vídeo o una fase no sale
+  como se esperaba (fallo automático, excepción, control de calidad o aviso de Sergi), se registra primero
+  (qué se esperaba, qué ha pasado, momento exacto). Antes de corregir nada se explica la causa; si falta,
+  la incidencia se queda abierta y no puede pasar a arreglo. Luego se decide si fue puntual o una regla fija.
+- Si es regla fija, se añade a `docs/REGLAS_FIJAS.md` (número, fecha, incidencia de origen, la regla y cómo
+  se exige), al registro `docs/reglas_fijas.json` y a un test de regresión. `pipeline/reglas.py` se ejecuta
+  antes de cada fase y antes de publicar; si un comprobador falla, el pipeline se niega a seguir.
+- Las reglas R-01 a R-09 recogen decisiones ya tomadas: no pasar del 60 % de las ventanas de Claude/ChatGPT;
+  suscripción y no API; el gasto de ai33 exige el OK de Sergi; reutilizar la biblioteca stickman; los cambios
+  para abaratar el motor se adoptan solo tras una A/B aprobada; reanudar desde el punto de control, nunca
+  desde cero; respetar el máximo de agentes; secretos solo en `.env` y nunca impresos; las anomalías de gasto
+  sin revisar bloquean los vídeos nuevos.
+- R-10 (petición de Sergi, 2026-12-01): antes de aplicar cualquier mejora o cambio se analiza si afecta a otros canales o estilos que ya funcionan y si hay riesgo de romper algo; si lo hay, primero una prueba aislada (rama, flag o vídeo de prueba). Plantilla en `docs/cambios/IMPACTO.md`.

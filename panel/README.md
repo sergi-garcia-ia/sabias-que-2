@@ -33,3 +33,20 @@ pregunta si lo quieres (o `-Autoarranque` / `-SinAutoarranque`). Favorito: http:
 - Bloque «Gasto»: «Gasto 7 días» y «Gasto 30 días» lado a lado, por canal y fase (`pipeline/gastos.py`).
 - Si hay gastos que no encajan con lo normal, salen arriba con el motivo y la cola no empieza vídeos nuevos hasta
   pulsar «Los he revisado» (o `python -m pipeline.gastos --revisado`). Lo que ya está en marcha sigue.
+
+## Control de gasto
+
+- Al crear un vídeo se ve primero la **estimación** (Claude, ChatGPT, imágenes, créditos de ai33) y se elige
+  **▶ Lanzar ahora** o **⏸ Esperar** (con hora opcional; el panel lo lanza solo entonces).
+- **Pausado por cuota**: un límite de Claude/ChatGPT/ai33 o un corte de conexión no es un error; el vídeo sigue
+  solo a la hora de reinicio desde donde se quedó («Reanudar ya» para no esperar).
+- **Agentes trabajando: X de N**: máximo global de agentes (Ajustes de la cola), distinto del máximo de vídeos.
+
+## Incidencias
+
+- Bloque **Incidencias** en la portada: las abiertas (vídeo, fase, qué se esperaba, qué ha pasado, momento,
+  causa) y un formulario para informar de un fallo.
+- Mientras falte la causa, la incidencia sigue abierta y no se puede pasar a arreglo. El detalle
+  (`/incidencias?id=…`) sirve para escribir la causa, decidir si fue puntual o una regla fija, pasar a
+  arreglo o cerrar.
+- Las reglas fijas resultantes se exigen solas antes de cada fase (`docs/REGLAS_FIJAS.md`).

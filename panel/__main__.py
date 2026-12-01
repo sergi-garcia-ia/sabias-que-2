@@ -51,6 +51,9 @@ def main(argv=None) -> int:
         print(f"[{marca}] ERROR: no se pudo usar el puerto {puerto} ({ex}). "
               f"¿Otro programa lo usa? Prueba con --puerto 8766.", file=sys.stderr, flush=True)
         return 1
+    from panel import servidor as _srv
+    if _srv.COLA:
+        _srv.COLA.iniciar_reloj()  # relanza solos los pausados por cuota y los programados cuando llega su hora
     def _parar(*_):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, _parar)  # cierre limpio también con kill/Stop-ScheduledTask

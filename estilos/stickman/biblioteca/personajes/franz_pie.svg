@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <!-- personaje: franz_pie · pose: de pie, tres cuartos a la derecha, mano derecha sobre el mango del hacha (hoja en el suelo), mano izquierda colgando · caras: neutro,serio,triste,sorprendido -->
+  <!-- Franz Schmidt, verdugo de Núremberg (s. XVI). Altura 60→915 = 855 u ≈ 4,5 cabezas (capucha ≈ 200 u).
+       Contorno exterior 5 u, interior 2,5 u, tinta #030202, relleno plano + 1 sombra dura (abajo-derecha). -->
+  <defs>
+    <clipPath id="fp-clip-cara"><circle cx="412" cy="178" r="80"/></clipPath>
+    <clipPath id="fp-clip-torso"><path d="M334,296 L482,296 L496,604 L318,604 Z"/></clipPath>
+    <clipPath id="fp-clip-capucha"><path d="M310,262 Q296,222 298,186 L258,166 Q296,146 304,112 Q332,60 404,60 Q496,62 514,146 Q524,206 508,262 Q412,300 310,262 Z"/></clipPath>
+    <clipPath id="fp-clip-esclavina"><path d="M318,240 Q290,256 276,296 L266,350 L290,340 L312,362 L336,344 L360,364 L384,346 L408,366 L432,346 L456,364 L480,344 L504,362 L526,342 L548,352 L538,296 Q524,256 498,240 Z"/></clipPath>
+    <clipPath id="fp-clip-bolsa"><path d="M334,490 L384,490 L386,548 Q360,558 332,548 Z"/></clipPath>
+    <clipPath id="fp-clip-hoja"><path d="M282,818 L262,824 Q238,806 214,792 Q192,852 214,912 Q240,892 262,874 L282,878 Z"/></clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+
+  <!-- Brazo izquierdo (lejano, detrás del torso) con brazalete de cuero -->
+  <g id="brazo_izq" data-pivot="468,320">
+    <path d="M468,320 Q500,430 510,540" fill="none" stroke="#030202" stroke-width="50"/>
+    <path d="M468,320 Q500,430 510,540" fill="none" stroke="#5A4E44" stroke-width="40"/>
+    <path d="M480,334 Q506,432 515,532" fill="none" stroke="#43392F" stroke-width="12"/>
+    <path d="M504,478 L509,528" fill="none" stroke="#030202" stroke-width="56"/>
+    <path d="M504,478 L509,528" fill="none" stroke="#7A5A3C" stroke-width="46"/>
+    <path d="M516,480 L520,526" fill="none" stroke="#5E452E" stroke-width="12"/>
+    <path d="M486,492 L526,490 M488,514 L528,512" fill="none" stroke="#030202" stroke-width="2.5"/>
+  </g>
+
+  <!-- Pierna izquierda (lejana): calza marrón -->
+  <g id="pierna_izq" data-pivot="440,585">
+    <path d="M440,585 L450,872" stroke="#030202" stroke-width="64"/>
+    <path d="M440,585 L450,872" stroke="#4E3D34" stroke-width="54"/>
+    <path d="M454,592 L463,868" stroke="#3A2D26" stroke-width="14"/>
+    <path d="M424,866 Q426,850 452,850 L480,852 Q510,858 518,886 Q522,912 508,914 L424,914 Q414,890 424,866 Z" fill="#4A3628" stroke="#030202" stroke-width="5"/>
+    <path d="M436,900 L512,900" stroke="#030202" stroke-width="2.5"/>
+  </g>
+
+  <!-- Pierna derecha (cercana): calza roja oscura -->
+  <g id="pierna_der" data-pivot="370,585">
+    <path d="M370,585 L364,872" stroke="#030202" stroke-width="64"/>
+    <path d="M370,585 L364,872" stroke="#7E2A25" stroke-width="54"/>
+    <path d="M384,592 L379,868" stroke="#5E1F1B" stroke-width="14"/>
+    <path d="M336,866 Q338,850 364,850 L394,852 Q424,858 432,886 Q436,912 422,914 L336,914 Q326,890 336,866 Z" fill="#4A3628" stroke="#030202" stroke-width="5"/>
+    <path d="M348,900 L426,900" stroke="#030202" stroke-width="2.5"/>
+  </g>
+
+  <!-- Torso: jubón abotonado, cinturón negro, hebilla de hierro, bolsa de cuero -->
+  <g id="torso" data-pivot="405,590">
+    <path d="M334,296 L482,296 L496,604 L318,604 Z" fill="#5A4E44"/>
+    <g clip-path="url(#fp-clip-torso)"><path d="M452,296 L510,296 L510,620 L470,620 Q470,450 452,296 Z" fill="#43392F"/></g>
+    <path d="M334,296 L482,296 L496,604 L318,604 Z" fill="none" stroke="#030202" stroke-width="5"/>
+    <path d="M428,300 L430,604" fill="none" stroke="#030202" stroke-width="2.5"/>
+    <path d="M430,520 L434,604 M376,520 L372,600 M470,522 L478,600" fill="none" stroke="#030202" stroke-width="2.5"/>
+    <g fill="#43392F" stroke="#030202" stroke-width="2">
+      <circle cx="440" cy="378" r="5"/><circle cx="440" cy="408" r="5"/><circle cx="441" cy="438" r="5"/><circle cx="441" cy="464" r="5"/>
+    </g>
+    <path d="M320,476 L494,476 L496,502 L318,502 Z" fill="#2A2522" stroke="#030202" stroke-width="4"/>
+    <rect x="444" y="472" width="26" height="34" rx="4" fill="#8A8A84" stroke="#030202" stroke-width="3"/>
+    <rect x="451" y="480" width="12" height="18" rx="2" fill="#2A2522" stroke="#030202" stroke-width="2"/>
+    <path d="M457,489 L474,489" stroke="#030202" stroke-width="3"/>
+    <!-- bolsa -->
+    <path d="M346,492 L346,500 M372,492 L372,500" stroke="#030202" stroke-width="3"/>
+    <path d="M334,490 L384,490 L386,548 Q360,558 332,548 Z" fill="#7A5A3C"/>
+    <g clip-path="url(#fp-clip-bolsa)"><path d="M368,486 L392,486 L392,560 L362,560 Q372,520 368,486 Z" fill="#5E452E"/></g>
+    <path d="M334,490 L384,490 L386,548 Q360,558 332,548 Z" fill="none" stroke="#030202" stroke-width="4"/>
+    <path d="M332,494 L386,494 L384,520 Q359,528 334,520 Z" fill="#7A5A3C" stroke="#030202" stroke-width="3"/>
+    <circle cx="359" cy="516" r="4" fill="#8A8A84" stroke="#030202" stroke-width="2"/>
+  </g>
+
+  <!-- Hacha de verdugo: mango largo de madera oscura, hoja de hierro en media luna apoyada en el suelo -->
+  <g id="hacha" data-pivot="300,500">
+    <path d="M300,476 L282,896" stroke="#030202" stroke-width="22"/>
+    <path d="M300,476 L282,896" stroke="#5A4030" stroke-width="13"/>
+    <path d="M303,490 L286,892" stroke="#3E2C20" stroke-width="4"/>
+    <path d="M282,818 L262,824 Q238,806 214,792 Q192,852 214,912 Q240,892 262,874 L282,878 Z" fill="#8A8A86"/>
+    <g clip-path="url(#fp-clip-hoja)">
+      <path d="M190,860 Q240,862 290,850 L290,920 L190,920 Z" fill="#5E5E5A"/>
+      <path d="M214,792 Q192,852 214,912 L222,912 Q202,852 222,796 Z" fill="#B9B9B9"/>
+    </g>
+    <path d="M282,818 L262,824 Q238,806 214,792 Q192,852 214,912 Q240,892 262,874 L282,878 Z" fill="none" stroke="#030202" stroke-width="5"/>
+    <path d="M276,810 L300,810 L298,884 L272,884 Z" fill="#5E5E5A" stroke="#030202" stroke-width="4"/>
+    <path d="M276,828 L299,828 M275,866 L298,866" stroke="#030202" stroke-width="2.5"/>
+  </g>
+
+  <!-- Brazo derecho (cercano) con brazalete de cuero -->
+  <g id="brazo_der" data-pivot="342,318">
+    <path d="M342,318 Q306,410 300,488" fill="none" stroke="#030202" stroke-width="50"/>
+    <path d="M342,318 Q306,410 300,488" fill="none" stroke="#5A4E44" stroke-width="40"/>
+    <path d="M352,336 Q318,414 312,482" fill="none" stroke="#43392F" stroke-width="10"/>
+    <path d="M306,444 L302,478" fill="none" stroke="#030202" stroke-width="56"/>
+    <path d="M306,444 L302,478" fill="none" stroke="#7A5A3C" stroke-width="46"/>
+    <path d="M318,446 L315,478" fill="none" stroke="#5E452E" stroke-width="12"/>
+    <path d="M282,456 L326,458 M280,474 L324,476" fill="none" stroke="#030202" stroke-width="2.5"/>
+  </g>
+
+  <!-- Mano derecha: guante blanco de 4 dedos cerrado sobre el mango -->
+  <g id="mano_der" data-pivot="302,494">
+    <path d="M276,496 Q276,478 300,478 Q326,478 328,500 Q330,524 304,530 Q278,530 276,512 Z" fill="#FCFCFC" stroke="#030202" stroke-width="5"/>
+    <path d="M296,492 L326,494 M294,504 L328,506 M296,516 L326,518" fill="none" stroke="#030202" stroke-width="2.5"/>
+    <ellipse cx="286" cy="494" rx="9" ry="14" transform="rotate(20 286 494)" fill="#FCFCFC" stroke="#030202" stroke-width="4"/>
+  </g>
+
+  <!-- Mano izquierda colgando: guante blanco de 4 dedos -->
+  <g id="mano_izq" data-pivot="510,546">
+    <path d="M490,544 Q514,534 530,550 Q538,578 522,598 Q502,606 494,586 Q484,562 490,544 Z" fill="#FCFCFC" stroke="#030202" stroke-width="5"/>
+    <path d="M500,574 L502,596 M509,576 L511,600 M518,572 L520,594" fill="none" stroke="#030202" stroke-width="2.5"/>
+    <ellipse cx="533" cy="566" rx="8" ry="13" transform="rotate(-15 533 566)" fill="#FCFCFC" stroke="#030202" stroke-width="4"/>
+  </g>
+
+  <!-- Esclavina corta de borde dentado sobre los hombros -->
+  <g id="esclavina" data-pivot="408,260">
+    <path d="M318,240 Q290,256 276,296 L266,350 L290,340 L312,362 L336,344 L360,364 L384,346 L408,366 L432,346 L456,364 L480,344 L504,362 L526,342 L548,352 L538,296 Q524,256 498,240 Z" fill="#A8322B"/>
+    <g clip-path="url(#fp-clip-esclavina)"><path d="M470,236 L560,236 L560,370 L470,370 Q500,300 470,236 Z" fill="#7E231F"/></g>
+    <path d="M318,240 Q290,256 276,296 L266,350 L290,340 L312,362 L336,344 L360,364 L384,346 L408,366 L432,346 L456,364 L480,344 L504,362 L526,342 L548,352 L538,296 Q524,256 498,240 Z" fill="none" stroke="#030202" stroke-width="5"/>
+    <path d="M330,300 Q326,326 330,346 M456,302 Q462,328 458,352" fill="none" stroke="#030202" stroke-width="2.5"/>
+  </g>
+
+  <!-- Cabeza: capucha roja abierta con pico atrás + cara blanca con media luna -->
+  <g id="cabeza" data-pivot="410,280">
+    <path d="M310,262 Q296,222 298,186 L258,166 Q296,146 304,112 Q332,60 404,60 Q496,62 514,146 Q524,206 508,262 Q412,300 310,262 Z" fill="#A8322B"/>
+    <g clip-path="url(#fp-clip-capucha)">
+      <path d="M486,90 Q530,160 516,270 L470,290 Q506,200 486,90 Z" fill="#7E231F"/>
+      <path d="M258,166 L300,190 Q300,160 304,134 Q290,158 258,166 Z" fill="#7E231F"/>
+    </g>
+    <path d="M310,262 Q296,222 298,186 L258,166 Q296,146 304,112 Q332,60 404,60 Q496,62 514,146 Q524,206 508,262 Q412,300 310,262 Z" fill="none" stroke="#030202" stroke-width="5"/>
+    <path d="M318,128 Q310,180 320,240 M340,92 Q330,110 326,130" fill="none" stroke="#030202" stroke-width="2.5"/>
+    <circle cx="412" cy="178" r="91" fill="#7E231F" stroke="#030202" stroke-width="2.5"/>
+    <circle cx="412" cy="178" r="80" fill="#FCFCFC"/>
+    <g clip-path="url(#fp-clip-cara)"><circle cx="430" cy="196" r="80" fill="#D7D6D4"/><circle cx="404" cy="170" r="78" fill="#FCFCFC"/></g>
+    <circle cx="412" cy="178" r="80" fill="none" stroke="#030202" stroke-width="5"/>
+    <!-- cierre de la capucha: botón de hierro -->
+    <rect x="408" y="280" width="28" height="9" rx="4.5" fill="#8A8A84" stroke="#030202" stroke-width="3"/>
+    <circle cx="422" cy="296" r="6" fill="#43392F" stroke="#030202" stroke-width="2.5"/>
+
+    <g id="cara_neutro">
+      <path d="M380,152 L410,154 M434,154 L462,151" stroke="#030202" stroke-width="6" fill="none"/>
+      <ellipse cx="396" cy="176" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="446" cy="176" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M462,186 Q474,190 466,200" stroke="#030202" stroke-width="2.5" fill="none"/>
+      <path d="M418,218 L446,218" stroke="#030202" stroke-width="3"/>
+    </g>
+    <g id="cara_serio" display="none">
+      <path d="M380,144 L411,157 M433,157 L463,144" stroke="#030202" stroke-width="6" fill="none"/>
+      <ellipse cx="396" cy="177" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="446" cy="177" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M462,186 Q474,190 466,200" stroke="#030202" stroke-width="2.5" fill="none"/>
+      <path d="M418,221 Q432,214 446,221" stroke="#030202" stroke-width="3" fill="none"/>
+    </g>
+    <g id="cara_triste" display="none">
+      <path d="M381,158 L409,147 M435,147 L462,158" stroke="#030202" stroke-width="6" fill="none"/>
+      <ellipse cx="396" cy="178" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="446" cy="178" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M462,188 Q474,192 466,202" stroke="#030202" stroke-width="2.5" fill="none"/>
+      <path d="M418,224 Q432,213 446,224" stroke="#030202" stroke-width="3" fill="none"/>
+    </g>
+    <g id="cara_sorprendido" display="none">
+      <path d="M380,140 Q394,130 410,136 M434,136 Q450,130 463,140" stroke="#030202" stroke-width="6" fill="none"/>
+      <ellipse cx="396" cy="174" rx="7.5" ry="10" fill="#030202"/>
+      <ellipse cx="446" cy="174" rx="7.5" ry="10" fill="#030202"/>
+      <path d="M462,186 Q474,190 466,200" stroke="#030202" stroke-width="2.5" fill="none"/>
+      <ellipse cx="432" cy="222" rx="10" ry="13" fill="#030202"/>
+      <ellipse cx="432" cy="225" rx="5.5" ry="7" fill="#CB8A8A"/>
+    </g>
+  </g>
+  </g>
+</svg>

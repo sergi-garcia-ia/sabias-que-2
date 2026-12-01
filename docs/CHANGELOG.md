@@ -19,3 +19,19 @@
 - Desglose de costes por vídeo (pipeline/costes.py): costes.json + costes.md en cada carpeta, recalculados al marcar cada paso (sin doble conteo al relanzar; historial de cambios por fase). Fases guion, verificación, voz, montaje, miniatura/ficha (por proveedor) y subtítulos; tipos pago / incluido en suscripción / reutilizado (0) / gratis (local). Claude Code guarda ahora los tokens del JSON de la CLI. Ajustes OPENSPEAKER_EUR_POR_CREDITO y USD_EUR. Comando `python -m pipeline.costes [--video|--canal|--todos]`; columna «Coste» y página de desglose en el panel.
 - Resumen de gasto (pipeline/gastos.py, `python -m pipeline.gastos`): «Gasto 7 días» y «Gasto 30 días» lado a lado por canal y fase (también en el panel; --dias N añade columnas). Gastos raros (pago donde lo normal es la suscripción, voz rechazada, créditos por carácter altos, fase > 2× la mediana del canal) con motivo; la cola del panel no empieza vídeos nuevos hasta marcarlos como revisados.
 - Panel siempre en marcha en Windows: panel/instalar_autoarranque.ps1 y desinstalar_autoarranque.ps1 (tarea programada del usuario, sin administrador, pythonw oculto, relanzado cada minuto); instalar.ps1 lo ofrece (-Autoarranque / -SinAutoarranque). El panel escribe en salida/panel.log sin consola, guarda salida/panel.pid, abre el puerto en exclusiva en Windows y una segunda copia sale con código 0.
+- Control de gasto: máximo global de agentes entre procesos (pipeline/agentes.py, AGENTES_MAX_PARALELO=2),
+  fragmentos con tope y registro del tamaño de cada prompt (pipeline/fragmentos.py, prompts.json → costes.md),
+  puntos de control dentro de cada paso (pipeline/checkpoints.py: respuesta de verificación, trozos de voz) y
+  pausa por cuota con reanudación automática (pipeline/cuota.py, código 75, estado «pausado_cuota»), estimación
+  previa (python -m pipeline.estimar) y en el panel «Lanzar ahora» / «Esperar» (estado «programado»).
+  Docs: docs/CONTROL_GASTO.md.
+- Marca de agua discreta con el nombre del canal, quemada en los píxeles en el encode final compartido (`pipeline/exportacion.py`, `pipeline/marca_agua.py`): alterna de esquina cada 20–40 s con fundido corto (ciclo determinista por semilla; evita subtítulos y el tercio inferior derecho), opacidad ~30 %, tamaño 2,5 % de la altura. El nombre queda también en los metadatos del archivo (title, artist, copyright, comment, y la URL de YouTube si `url_youtube` está en el canal). Configuración por canal (`marca_agua`: activa, texto, intervalo_s, opacidad; se puede apagar). Docs: `docs/MARCA_AGUA.md`. Pruebas en `tests/test_marca_agua.py`.
+- Proceso de incidencias como paso fijo de cada vídeo (`pipeline/incidencias.py`, `pipeline/reglas.py`,
+  `pipeline/proceso.py`, `docs/INCIDENCIAS.md`, `docs/REGLAS_FIJAS.md`): se registra qué se esperaba, qué ha
+  pasado y el momento exacto (en `<vídeo>/incidencias/` y `salida/incidencias.jsonl`); antes de corregir hay
+  que explicar la causa (mientras falte, la incidencia sigue abierta y no pasa a «en_arreglo»); si es una
+  regla fija se documenta, se añade un comprobador y un test de regresión, y el pipeline se niega a seguir
+  si el comprobador falla. El panel muestra las abiertas y un formulario para informar. Semilla de reglas
+  R-01 a R-09 (60 % de cuota, suscripción no API, OK de ai33, biblioteca stickman, A/B, reanudar, agentes,
+  secretos, anomalías de gasto). Pruebas en `tests/test_incidencias.py` y `tests/test_reglas.py`.
+- Regla fija R-10 (petición de Sergi): antes de aplicar un cambio, nota de impacto (`docs/cambios/IMPACTO.md`) y, si hay riesgo, prueba aislada; `pipeline/reglas.py` → `impacto_cambio`.

@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <!-- personaje: margrave · pose: de pie, tres cuartos a la derecha, brazo derecho extendido señalando al frente-derecha · caras: ordenando,serio -->
+  <!-- El margrave Alberto Alcibíades (s. XVI). Altura 60→915 = 855 u ≈ 4,5 cabezas. Contorno 5 u, interior 2,5 u, tinta #030202. -->
+  <defs>
+    <clipPath id="mar-clip-cara"><circle cx="400" cy="172" r="82"/></clipPath>
+    <clipPath id="mar-clip-torso"><path d="M335,300 L465,300 L480,540 L320,540 Z"/></clipPath>
+    <clipPath id="mar-clip-faldon"><path d="M320,528 L480,528 L496,592 L304,592 Z"/></clipPath>
+    <clipPath id="mar-clip-capa"><path d="M318,300 Q290,420 282,530 L518,530 Q510,420 482,300 Z"/></clipPath>
+    <clipPath id="mar-clip-piel"><path d="M310,338 Q312,298 350,288 Q400,280 450,288 Q488,298 490,338 L478,328 L470,346 L456,332 L446,348 L434,330 Q400,320 366,330 L354,348 L344,332 L330,346 L322,328 Z"/></clipPath>
+    <clipPath id="mar-clip-birrete"><path d="M298,132 Q284,104 330,86 Q400,58 470,70 Q524,84 508,120 Q470,138 400,134 Q340,142 298,132 Z"/></clipPath>
+  </defs>
+
+  <!-- Capa corta (detrás), con borde de piel gris -->
+  <g id="capa">
+    <path d="M318,300 Q290,420 282,530 L518,530 Q510,420 482,300 Z" fill="#33302E"/>
+    <g clip-path="url(#mar-clip-capa)"><path d="M470,300 Q500,420 500,540 L530,540 L530,290 Z" fill="#232120"/></g>
+    <path d="M318,300 Q290,420 282,530 L518,530 Q510,420 482,300 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M280,512 L290,506 L300,514 L312,506 L488,506 L500,514 L510,506 L520,512 L522,534 L510,542 L500,534 L488,542 L312,542 L300,534 L290,542 L278,534 Z" fill="#8F8A84" stroke="#030202" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Espada al cinto: vaina (detrás de la pierna) -->
+  <g id="espada" data-pivot="350,540">
+    <path d="M352,536 L262,806" stroke="#030202" stroke-width="22" stroke-linecap="round"/>
+    <path d="M352,536 L262,806" stroke="#3B302A" stroke-width="13" stroke-linecap="round"/>
+    <path d="M276,766 L262,806" stroke="#9A968E" stroke-width="13" stroke-linecap="round"/>
+    <path d="M285,744 L270,790" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Piernas: calzas oscuras y zapatos anchos -->
+  <g id="pierna_der" data-pivot="368,560">
+    <path d="M368,560 L362,872" stroke="#030202" stroke-width="54" stroke-linecap="round"/>
+    <path d="M368,560 L362,872" stroke="#34333A" stroke-width="44" stroke-linecap="round"/>
+    <path d="M380,565 L375,868" stroke="#25242A" stroke-width="14"/>
+    <path d="M326,880 Q312,862 340,858 L392,858 Q398,884 394,912 L314,912 Q298,896 326,880 Z" fill="#2A2522" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M340,872 L388,872" stroke="#4A4440" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="pierna_izq" data-pivot="432,560">
+    <path d="M432,560 L438,872" stroke="#030202" stroke-width="54" stroke-linecap="round"/>
+    <path d="M432,560 L438,872" stroke="#34333A" stroke-width="44" stroke-linecap="round"/>
+    <path d="M444,565 L450,868" stroke="#25242A" stroke-width="14"/>
+    <path d="M410,858 L462,858 Q490,860 482,880 Q504,896 488,912 L410,912 Q404,884 410,858 Z" fill="#2A2522" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M414,872 L470,872" stroke="#4A4440" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Torso: jubón acuchillado azul pizarra, faldón, cinturón y cadena de oro -->
+  <g id="torso" data-pivot="400,560">
+    <path d="M320,528 L480,528 L496,592 L304,592 Z" fill="#3E4A5C"/>
+    <g clip-path="url(#mar-clip-faldon)"><path d="M452,520 L510,520 L510,600 L470,600 Z" fill="#2E3746"/></g>
+    <path d="M320,528 L480,528 L496,592 L304,592 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M346,540 L338,588 M374,540 L370,590 M402,540 L402,590 M430,540 L434,590 M458,540 L466,588" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M335,300 L465,300 L480,540 L320,540 Z" fill="#3E4A5C"/>
+    <g clip-path="url(#mar-clip-torso)"><path d="M432,300 L500,300 L500,550 L456,550 Q452,420 432,300 Z" fill="#2E3746"/></g>
+    <path d="M335,300 L465,300 L480,540 L320,540 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M400,440 L400,520" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="400" cy="452" r="4" fill="#E6C066" stroke="#030202" stroke-width="2"/>
+    <circle cx="400" cy="476" r="4" fill="#E6C066" stroke="#030202" stroke-width="2"/>
+    <circle cx="400" cy="500" r="4" fill="#E6C066" stroke="#030202" stroke-width="2"/>
+    <rect x="346" y="440" width="11" height="50" rx="5.5" fill="#6E3B36" stroke="#030202" stroke-width="2.5"/>
+    <rect x="368" y="444" width="11" height="50" rx="5.5" fill="#6E3B36" stroke="#030202" stroke-width="2.5"/>
+    <rect x="421" y="444" width="11" height="50" rx="5.5" fill="#6E3B36" stroke="#030202" stroke-width="2.5"/>
+    <rect x="443" y="440" width="11" height="50" rx="5.5" fill="#55302C" stroke="#030202" stroke-width="2.5"/>
+    <rect x="316" y="520" width="168" height="20" rx="3" fill="#2A2522" stroke="#030202" stroke-width="4"/>
+    <rect x="390" y="516" width="22" height="28" rx="3" fill="#E6C066" stroke="#030202" stroke-width="3"/>
+    <path d="M344,336 Q400,476 456,336" fill="none" stroke="#030202" stroke-width="13" stroke-linecap="round"/>
+    <path d="M344,336 Q400,476 456,336" fill="none" stroke="#E6C066" stroke-width="7" stroke-linecap="round"/>
+    <path d="M352,352 L359,348 M362,372 L369,369 M373,390 L380,387 M386,402 L393,402 M407,402 L414,402 M420,387 L427,390 M431,369 L438,372 M441,348 L448,352" stroke="#030202" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="400" cy="420" r="13" fill="#E6C066" stroke="#030202" stroke-width="3.5"/>
+    <circle cx="400" cy="420" r="5" fill="none" stroke="#030202" stroke-width="2"/>
+  </g>
+
+  <!-- Empuñadura de la espada (delante del cinturón) -->
+  <g id="espada_empunadura" data-pivot="350,540">
+    <path d="M330,532 L374,546" stroke="#030202" stroke-width="12" stroke-linecap="round"/>
+    <path d="M330,532 L374,546" stroke="#9A968E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M352,538 L368,488" stroke="#030202" stroke-width="15" stroke-linecap="round"/>
+    <path d="M352,538 L368,488" stroke="#3B302A" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="370" cy="482" r="9" fill="#9A968E" stroke="#030202" stroke-width="3.5"/>
+  </g>
+
+  <!-- Brazo izquierdo (lado izquierdo del espectador), colgando: manga abullonada -->
+  <g id="brazo_izq" data-pivot="342,318">
+    <path d="M338,330 Q306,430 302,540" fill="none" stroke="#030202" stroke-width="46" stroke-linecap="round"/>
+    <path d="M338,330 Q306,430 302,540" fill="none" stroke="#3E4A5C" stroke-width="36" stroke-linecap="round"/>
+    <ellipse cx="334" cy="372" rx="36" ry="52" transform="rotate(14 334 372)" fill="#3E4A5C" stroke="#030202" stroke-width="5"/>
+    <path d="M318,336 Q308,372 316,412 M338,326 Q332,372 338,420" fill="none" stroke="#030202" stroke-width="9" stroke-linecap="round"/>
+    <path d="M318,336 Q308,372 316,412 M338,326 Q332,372 338,420" fill="none" stroke="#6E3B36" stroke-width="4" stroke-linecap="round"/>
+    <path d="M296,520 L316,524" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="mano_izq" data-pivot="300,555">
+    <circle cx="300" cy="572" r="24" fill="#FCFCFC" stroke="#030202" stroke-width="5"/>
+    <ellipse cx="320" cy="560" rx="9" ry="14" transform="rotate(-30 320 560)" fill="#FCFCFC" stroke="#030202" stroke-width="4"/>
+    <path d="M290,582 L292,594 M300,584 L301,597 M310,582 L311,593" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Brazo derecho EXTENDIDO señalando al frente-derecha -->
+  <g id="brazo_der" data-pivot="462,322">
+    <path d="M500,318 L636,298" fill="none" stroke="#030202" stroke-width="46" stroke-linecap="round"/>
+    <path d="M500,318 L636,298" fill="none" stroke="#3E4A5C" stroke-width="36" stroke-linecap="round"/>
+    <path d="M520,326 L632,310" fill="none" stroke="#2E3746" stroke-width="10" stroke-linecap="round"/>
+    <ellipse cx="500" cy="322" rx="54" ry="38" transform="rotate(-6 500 322)" fill="#3E4A5C" stroke="#030202" stroke-width="5"/>
+    <path d="M470,306 Q500,296 532,302 M470,332 Q502,326 536,330" fill="none" stroke="#030202" stroke-width="9" stroke-linecap="round"/>
+    <path d="M470,306 Q500,296 532,302 M470,332 Q502,326 536,330" fill="none" stroke="#6E3B36" stroke-width="4" stroke-linecap="round"/>
+    <path d="M630,278 L640,282 L634,292 L646,296 L636,304 L646,312 L634,316 L638,326 L626,320 Z" fill="#E6DABE" stroke="#030202" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <g id="mano_der" data-pivot="646,300">
+    <circle cx="658" cy="304" r="24" fill="#FCFCFC" stroke="#030202" stroke-width="5"/>
+    <rect x="664" y="280" width="50" height="21" rx="10.5" fill="#FCFCFC" stroke="#030202" stroke-width="4.5"/>
+    <path d="M642,312 L676,312" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="654" cy="281" rx="13" ry="8" transform="rotate(-10 654 281)" fill="#FCFCFC" stroke="#030202" stroke-width="4"/>
+  </g>
+
+  <!-- Cuello de piel gris de la capa -->
+  <g id="cuello_piel">
+    <path d="M310,338 Q312,298 350,288 Q400,280 450,288 Q488,298 490,338 L478,328 L470,346 L456,332 L446,348 L434,330 Q400,320 366,330 L354,348 L344,332 L330,346 L322,328 Z" fill="#8F8A84"/>
+    <g clip-path="url(#mar-clip-piel)"><path d="M440,280 Q480,300 476,350 L500,350 L500,270 Z" fill="#6F6B66"/></g>
+    <path d="M310,338 Q312,298 350,288 Q400,280 450,288 Q488,298 490,338 L478,328 L470,346 L456,332 L446,348 L434,330 Q400,320 366,330 L354,348 L344,332 L330,346 L322,328 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M336,306 L342,318 M366,296 L370,310 M432,296 L430,310 M462,304 L458,318" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cabeza: pelo corto oscuro, barba en punta, birrete negro con pluma -->
+  <g id="cabeza" data-pivot="400,290">
+    <path d="M314,118 L304,150 L314,146 L310,176 L324,166 L330,130 Z" fill="#2E2420" stroke="#030202" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M486,118 L496,150 L486,146 L490,176 L476,166 L470,130 Z" fill="#2E2420" stroke="#030202" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="400" cy="172" r="82" fill="#FCFCFC"/>
+    <g clip-path="url(#mar-clip-cara)"><circle cx="418" cy="190" r="82" fill="#D7D6D4"/><circle cx="392" cy="164" r="80" fill="#FCFCFC"/></g>
+    <circle cx="400" cy="172" r="82" fill="none" stroke="#030202" stroke-width="5"/>
+    <path d="M362,236 Q418,252 466,222 Q462,252 438,270 L430,262 L424,290 L412,270 L400,284 L398,264 Q376,256 362,236 Z" fill="#2E2420" stroke="#030202" stroke-width="4" stroke-linejoin="round"/>
+
+    <g id="cara_ordenando">
+      <ellipse cx="386" cy="172" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="442" cy="172" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M370,142 L399,156 M458,142 L429,156" stroke="#030202" stroke-width="4" stroke-linecap="round"/>
+      <path d="M432,182 Q422,188 430,196" stroke="#030202" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M400,204 L436,204 Q436,232 418,234 Q400,232 400,204 Z" fill="#030202" stroke="#030202" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M404,207 L432,207 L431,213 L405,213 Z" fill="#FCFCFC"/>
+      <ellipse cx="418" cy="227" rx="9" ry="4" fill="#CB8A8A"/>
+    </g>
+    <g id="cara_serio" display="none">
+      <ellipse cx="386" cy="172" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="442" cy="172" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M372,143 L399,154 M456,143 L429,154" stroke="#030202" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M432,182 Q422,188 430,196" stroke="#030202" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M405,215 L431,215" stroke="#030202" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <g id="birrete">
+      <path d="M330,96 Q284,56 244,84 Q262,82 270,92 Q252,94 246,108 Q284,92 318,112 Z" fill="#E6DABE" stroke="#030202" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M318,108 Q290,80 254,88" fill="none" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M298,132 Q284,104 330,86 Q400,58 470,70 Q524,84 508,120 Q470,138 400,134 Q340,142 298,132 Z" fill="#2B2A2D"/>
+      <g clip-path="url(#mar-clip-birrete)"><path d="M300,126 Q400,116 512,108 L520,150 L290,150 Z" fill="#18171A"/></g>
+      <path d="M298,132 Q284,104 330,86 Q400,58 470,70 Q524,84 508,120 Q470,138 400,134 Q340,142 298,132 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M318,112 Q400,96 494,100" fill="none" stroke="#4A4850" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -22,6 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 from pipeline.canales import cargar_canal
+from pipeline import fragmentos
 from pipeline.guion import claude
 from pipeline.guion.claude import ErrorGuion, LimiteClaude  # noqa: F401  (se reexportan)
 from pipeline.guion.comprobacion import comprobar_estilo, contar_palabras
@@ -170,7 +171,8 @@ def generar_guion(canal_id: str, titulo_o_idea: str, minutos: float | None = Non
               f"Versión del prompt: {version_prompt()}\n\n## Sistema\n\n{sistema}\n\n## Usuario\n\n{usuario}\n")
 
     if backend == "cli":
-        datos, info, crudo = claude.llamar_cli(sistema, usuario, modelo=modelo)
+        with fragmentos.con_registro(carpeta, "guion"):
+            datos, info, crudo = claude.llamar_cli(sistema, usuario, modelo=modelo)
     else:
         datos, info, crudo = claude.llamar_api(sistema, usuario, modelo=modelo, cliente=cliente)
     traza = info.pop("traza", None) or {}

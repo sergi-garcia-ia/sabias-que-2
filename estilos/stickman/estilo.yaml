@@ -1,0 +1,222 @@
+# Parámetros del estilo «stickman avanzado». Los vídeos los REUTILIZAN; no se inventan por vídeo.
+# Fuente de verdad del dibujo: skill stickman-avanzado (~/.claude/skills/stickman-avanzado/SKILL.md,
+# copia en /workspace/claude_stickman/stickman-avanzado/). Explicación de cada decisión: docs/ESTILO_STICKMAN.md
+version: 1
+
+formato:
+  ancho: 1920
+  alto: 1080
+  fps: 30                      # 30 fps; si una fuente va a 24, se duplican fotogramas (nunca interpolar)
+  crf: 18
+  preset: medium
+  procesos: 0                  # 0 = automático (núcleos − 1, máx. 6); los planos se codifican en tramos paralelos
+
+canal:                         # decisiones de Sergi (1 dic 2026)
+  duracion_objetivo: "8-12 min"   # vídeos del canal; el guion apunta al punto medio (10 min)
+  subtitulos_quemados: true       # sí, en la imagen (ver «subtitulos»)
+  musica: por_tema                # la música se elige según el tema de cada vídeo (ver «musica.moods»)
+
+paleta:
+  tinta: "#030202"
+  cara: "#FCFCFC"
+  cara_sombra: "#D7D6D4"
+  cara_noche: "#A6B1C4"
+  boca_abierta: "#CB8A8A"
+  papel_crema: "#F5F2E6"
+  papel_infografia: "#F0E7CE"
+  rojo_infografia: "#B7322B"
+  oliva_infografia: "#545B35"
+  dorado: "#E6C066"
+  noche: "#101824"
+  agua_noche: "#1D2934"
+  niebla: "#C9CBCB"
+  barro: "#6C513B"
+  fuego: "#D9822B"
+  verdugo_capucha: "#A8322B"
+  verdugo_capucha_sombra: "#7E231F"
+
+trazo:                         # px a 1080 de alto
+  primer_plano: 5
+  plano_medio: 4
+  fondo: 2
+  interior_primer_plano: 2.5
+  interior_fondo: 1.5
+
+personaje:
+  alturas_cabeza_adulto: 4.5
+  alturas_cabeza_nino: 3
+  alto_protagonista: [0.60, 0.95]   # fracción del alto del cuadro en planos de personaje
+  caras_permitidas: [neutro, serio, triste, sorprendido, contento, desprecio, miedo, ordenando]
+  variante_cara: golden_history     # media luna gris; no se mezcla con la variante plana de Ink Story
+
+ritmo:
+  planos_por_minuto: 11
+  duracion_mediana_s: 4.6
+  duracion_min_s: 2.5
+  duracion_max_s: 8.0
+  reparto: {ilustracion: 0.8, mapa_o_esquema: 0.2}
+  fundido_bloque_s: 0.4          # fundido a negro SOLO entre bloques
+  fundido_final_s: 1.2
+
+camara:                          # receta de scripts/zoom_camara.py de la skill
+  zoom: 1.055
+  zoom_clave: 1.24               # solo planos clave (como mucho 1 de cada 10)
+  zoom_out_inicio: 1.10          # zoom «out» en ~5 % de los planos
+  fin: 0.70                      # el zoom acaba al 70 % del plano y se queda quieto
+  easing: inout                  # cúbica en S
+  pan_easing: inout
+  imagen_a_video: false          # clips imagen→vídeo = de pago: desactivados salvo OK de Sergi
+
+cartela:                          # cartelas de papel para frases clave y cifras
+  fuente: fuentes/Cinzel.ttf
+  peso: Bold
+  versalitas: true
+  tam: 64
+  tam_min: 40
+  papel: "#F0E7CE"
+  papel_sombra: "#D9CBA6"
+  tinta: "#030202"
+  acento: "#B7322B"
+  borde: 5
+  max_ancho: 0.62                # fracción del ancho del cuadro
+  zona: superior                 # nunca en el tercio inferior (ahí van los subtítulos)
+  pop_fotogramas: 6              # opacidad 0→1, escala 1,10→1,00, y +8 px→0, ease-out
+  salida_fotogramas: 5
+
+etiqueta:                         # etiquetas de nombre junto a un personaje
+  fuente: fuentes/Cinzel.ttf
+  tam: 40
+  papel: "#F5F2E6"
+  tinta: "#030202"
+  borde: 4
+
+subtitulos:
+  quemados: true
+  fuente: fuentes/AlegreyaSans-Bold.ttf
+  tam: 50
+  color: "#FCFCFC"
+  contorno: "#030202"
+  contorno_px: 5
+  margen_inferior: 64            # px desde abajo hasta la base de la última línea
+  max_lineas: 2
+  max_ancho: 0.78
+
+musica:
+  lufs_final: -13.0              # mezcla final (referencia medida: −13,3 LUFS)
+  pico_max_db: -1.5             # loudnorm a −1,5 dBTP: tras codificar en AAC el pico real queda ≤ −1 dBTP
+  musica_bajo_voz_db: -21        # nivel de la música respecto a la voz antes del ducking
+  ducking: {umbral: 0.03, ratio: 6, ataque_ms: 30, liberacion_ms: 450}
+  mood_por_defecto: misterio
+  moods:                         # ver docs/ESTILO_STICKMAN.md §Música: tema → mood
+    medieval_oscuro:
+      tempo: 62
+      tonica: D2
+      modo: eolio
+      acordes: [i, VII, VI, VII, i, iv, v, i]
+      instrumentos: [bordon, cuerdas, laud, tambor_marco, campana]
+      palabras: [medieval, edad media, verdugo, inquisici, peste, castillo, caballero, monje, hereje, cruzad, señor feudal, horca, tortura, bruja]
+    epico_antiguo:
+      tempo: 84
+      tonica: C2
+      modo: dorio
+      acordes: [i, VII, i, VI, IV, i, VII, i]
+      instrumentos: [bordon, cuerdas, metales, tambor_guerra]
+      palabras: [roma, romano, legión, legion, grecia, esparta, batalla, guerra, imperio, gladiador, vikingo, ejército, asedio]
+    misterio:
+      tempo: 56
+      tonica: E2
+      modo: eolio
+      acordes: [i, VI, iv, v]
+      instrumentos: [bordon, cuerdas, campana]
+      palabras: [misterio, enigma, desaparec, crimen, asesin, secreto, maldición, fantasma, leyenda]
+    oriental_antiguo:
+      tempo: 70
+      tonica: D2
+      modo: frigio_dominante
+      acordes: [i, II, i, vii, i]
+      instrumentos: [bordon, laud, tambor_marco]
+      palabras: [egipto, faraón, faraon, pirámide, babilonia, persia, otomano, sultán, mesopotamia, desierto]
+    curioso_ligero:
+      tempo: 96
+      tonica: F2
+      modo: mayor
+      acordes: [I, V, vi, IV]
+      instrumentos: [laud, pizzicato, campana]
+      palabras: [curios, invento, ciencia, comida, costumbre, moda, higiene, cocina, juego, niños]
+    industrial:
+      tempo: 76
+      tonica: A1
+      modo: eolio
+      acordes: [i, iv, VI, V]
+      instrumentos: [bordon, cuerdas, pizzicato, tambor_marco]
+      palabras: [siglo xix, revolución industrial, fábrica, fabrica, ferrocarril, vapor, minero, obrero, victoriano]
+
+biblioteca:                      # regla de Sergi: reutilizar antes de crear (lo más caro del proceso)
+  indice: biblioteca/indice.yaml
+  umbral_reutilizar: 0.45        # puntuación mínima para reutilizar sin preguntar a Claude
+  umbral_dudoso: 0.25            # entre dudoso y reutilizar: Claude juzga si encaja (si se activa)
+
+# ---------------------------------------------------------------- ilustraciones con ChatGPT (decisión de Sergi, 1 dic 2026)
+# Motor de imagen: ChatGPT a través de Codex (`codex exec -i`), con la sesión de la suscripción (nunca API).
+# Elegido frente al generador del bot (solo lo puede lanzar el bot) y a Grok Imagine web (con dos referencias
+# duplicó al verdugo). Cada llamada lleva UNA hoja de personaje + como mucho UNA referencia de escenario.
+ilustracion:
+  motor: chatgpt
+  modelo: gpt-6.1-sol
+  tamano: "the largest 16:9 landscape size available (at least 1536x864)"
+  # Perfil de generación. Regla de Sergi (1 dic 2026): ningún cambio para abaratar se adopta sin una prueba A/B
+  # (mismo fragmento, hojas de contacto lado a lado) y su elección. 1 dic 2026: Sergi eligió «ahorro» tras la A/B
+  # de la prueba del verdugo (03_montaje/ab/). El método A queda como interruptor: perfil: calidad o
+  # STICKMAN_PERFIL=calidad. Prueba A/B: motor/ab.py.
+  perfil: ahorro
+  perfiles:
+    ahorro:  {esfuerzo: low,    max_por_llamada: 3, pct_por_imagen: 0.5}  # por defecto desde 1 dic 2026 (A/B)
+    calidad: {esfuerzo: medium, max_por_llamada: 1, pct_por_imagen: 1.0}  # método A, STICKMAN_PERFIL=calidad
+  uso_max_pct: 60               # tope de la ventana de 5 h (y semanal) de ChatGPT; se para antes
+  pct_por_imagen: 0.5           # medido 1 dic 2026 con el perfil ahorro (~0,5 % de la ventana de 5 h por imagen)
+  reintentos_tecnicos: 1
+  umbral_reutilizar: 0.75       # parecido mínimo con una ilustración de la biblioteca para reutilizarla tal cual
+  base_estilo: >-
+    Hand-drawn 2D educational history cartoon, European webcomic style, flat colors with exactly one hard
+    cel-shadow tone per material, bold warm-black ink outlines (#030202, ~5 px foreground, 4 px midground, 2 px
+    background at 1080p, inner lines 2-3 px), no gradients on characters, no 3D. Characters about 4.5 heads tall:
+    perfectly round PURE WHITE head (#FCFCFC) with a light grey crescent shadow (#D7D6D4) on one lower edge,
+    almost no neck; two small solid black dot eyes without highlights or eye whites; thin expressive eyebrows
+    that carry the expression; tiny 'c' line nose; single thin line mouth; white cartoon glove hands with 4
+    fingers. Simple characters inside a much more DETAILED illustrated environment; line weight thins and colors
+    get greyer and paler with distance; layered depth without blur.
+  paleta: >-
+    Palette dark and COLD: slate-blue shadows (#101824, #1D2934), fog grey (#90887D, #DADADA), muddy browns
+    (#4C3C2C, #6C513B), desaturated stone and timber; the only warm accents are the red hood/cape and small
+    fire or candle flames. Never a warm orange or sepia overall cast. The main character is the most saturated
+    element.
+  unicos: >-
+    Exactly one of each named character - never draw the same character twice, no twins, no copies of the
+    reference sheet poses; any extra people are clearly different background townsfolk.
+  negativo: >-
+    Avoid: photorealism, 3D render, anime, eye highlights, eye whites, realistic or skin-colored faces, detailed
+    noses, lips, gradients on characters, airbrush, painterly, watercolor, film grain, blur, depth of field,
+    bloom, lens flare, warm sepia cast, blood, gore, wounds, corpses, execution in progress, text, letters,
+    captions, labels, watermark, extra fingers, five-finger hands, duplicated characters, modern objects.
+  luces:
+    dia_cubierto: Cold overcast late-winter daylight, flat and diffuse, pale grey sky, slight bluish fog in the distance.
+    noche: Night, slate-blue darkness (#101824); white faces turn bluish grey (#A6B1C4) except where a small flame lights them.
+    interior_noche: Dark interior at night, cold slate-blue shadows; a single small candle gives a tight warm pool of light, everything else stays cold and dim.
+    amanecer: Grey misty dawn, desaturated, cold.
+  expresiones:
+    neutro: neutral expression, relaxed straight eyebrows
+    serio: stern expression, thick eyebrows angled down toward the center
+    triste: sad expression, eyebrows raised in the middle, small downturned line mouth
+    miedo: frightened expression, eyebrows raised high, small open 'o' mouth
+    sorprendido: surprised expression, raised eyebrows, open 'o' mouth with pink interior (#CB8A8A)
+    enfadado: angry expression, V-shaped eyebrows, tight mouth
+    desprecio: contemptuous expression, one eyebrow raised, mouth pulled to one side, looking down the nose
+    ordenando: commanding expression, eyebrows down, mouth open shouting an order
+    orgulloso: proud expression, arched raised eyebrows, slight smug smile
+    pensativo: thoughtful expression, one eyebrow slightly raised, eyes looking down
+  gradacion:                    # gradación global en frío (la skill: «la hora se cuenta con gradación global»)
+    saturacion: 0.86
+    tinte_sombras: "#1D2934"
+    fuerza_sombras: 0.22
+    tinte_luces: "#DADFE6"
+    fuerza_luces: 0.06

@@ -40,3 +40,18 @@ reglas:
   extra: {}                              # cualquier otra regla propia del canal (clave: valor)
                                          # ej. palabras_por_minuto: 140  (ritmo de locución para calcular
                                          # la longitud del guion; si no se pone, 150)
+
+# Dirección pública del canal (opcional). Se escribe en los metadatos del vídeo (comment).
+# url_youtube: "https://www.youtube.com/@SabiasQueIngenio"
+
+# Marca de agua discreta, quemada en los píxeles en el encode final (misma pasada que los
+# subtítulos, si se queman ahí). Alterna de posición cada 20–40 s. Ver docs/MARCA_AGUA.md.
+marca_agua:
+  activa: true                   # false = no se pinta la marca; los metadatos del canal sí se escriben
+  # texto: ""                    # si se omite o queda vacío, se usa el «nombre» del canal
+  intervalo_s: 30                # segundos de base entre cambios de esquina (el real se desvía un poco)
+  opacidad: 0.30                 # 0.25–0.35 recomendado
+  # fundido_s: 0.5               # duración del fundido al cambiar de sitio
+  # tamano_rel: 0.025            # tamaño del texto: 2,5 % de la altura del fotograma
+  # nombre_confirmado: true      # false si el nombre del canal aún no está cerrado (se avisa en el informe)
+  # fuente: ""                   # ruta a una .ttf; si se omite, Cinzel (estilo stickman) o una serif del sistema

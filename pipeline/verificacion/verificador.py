@@ -24,6 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from pipeline import checkpoints, fragmentos
 from pipeline.guion import claude
 from pipeline.guion.claude import ErrorGuion
 from pipeline.guion.comprobacion import comprobar_estilo, contar_palabras
@@ -238,9 +239,20 @@ def verificar_guion(carpeta: str | Path, modelo: str | None = None, esfuerzo: st
               f"Herramientas: {HERRAMIENTAS}\n\n## Sistema\n\n{sistema}\n\n## Usuario\n\n{usuario}\n")
 
     max_turnos = _entero_env("CLAUDE_VERIF_MAX_TURNOS", MAX_TURNOS_POR_DEFECTO)
-    datos, info, crudo = claude.llamar_cli(
-        sistema, usuario, modelo=modelo, esfuerzo=esfuerzo or os.getenv("CLAUDE_VERIF_EFFORT") or None,
-        esquema=ESQUEMA, herramientas=HERRAMIENTAS, max_turnos=max_turnos, timeout=TIMEOUT_S)
+    # Punto de control: si la respuesta de Claude ya llegó en un intento anterior que se cortó después
+    # (comprobación de enlaces, disco, apagón…), se reutiliza en vez de volver a gastar la ventana.
+    cp = checkpoints.Checkpoint(carpeta, "verificacion")
+    clave_cp = checkpoints.huella(sistema, usuario, modelo)
+    guardado = cp.resultado(clave_cp)
+    if guardado:
+        datos, info, crudo = guardado["datos"], guardado["info"], guardado["crudo"]
+        info["reanudada_desde_checkpoint"] = True
+    else:
+        with fragmentos.con_registro(carpeta, "verificacion"):
+            datos, info, crudo = claude.llamar_cli(
+                sistema, usuario, modelo=modelo, esfuerzo=esfuerzo or os.getenv("CLAUDE_VERIF_EFFORT") or None,
+                esquema=ESQUEMA, herramientas=HERRAMIENTAS, max_turnos=max_turnos, timeout=TIMEOUT_S)
+        cp.guardar(clave_cp, {"datos": datos, "info": info, "crudo": crudo})
     traza = info.pop("traza", None) or {}
     _escribir(dir_guion / "respuesta_verificacion_cruda.jsonl", crudo)
 
@@ -301,5 +313,6 @@ def verificar_guion(carpeta: str | Path, modelo: str | None = None, esfuerzo: st
     _escribir(dir_guion / "verificacion.json", json.dumps(completo, ensure_ascii=False, indent=2))
     _escribir(dir_guion / "verificacion.md", informe_md({**datos, "afirmaciones": afirmaciones}, meta))
     marcar_paso(carpeta, "verificacion")
+    cp.limpiar()
     return {"carpeta": carpeta, "guion_verificado": dir_guion / "guion_verificado.md",
             "informe": dir_guion / "verificacion.md", "datos": completo}

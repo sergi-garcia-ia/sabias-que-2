@@ -29,7 +29,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from pipeline import agentes, fragmentos
 from pipeline.config import clave
+from pipeline.cuota import PausaCuota, reanudar_de_texto
 
 ASPECTOS = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (1080, 1080)}
 
@@ -223,8 +225,11 @@ class Grok:
                 "modelo": r.get("model") or self.modelo, "prompt_revisado": dato.get("revised_prompt")}
 
 
-class LimiteChatGPT(ErrorMiniatura):
-    """Se ha llegado al límite de uso de la suscripción de ChatGPT."""
+class LimiteChatGPT(ErrorMiniatura, PausaCuota):
+    """Se ha llegado al límite de uso de la suscripción de ChatGPT: se PAUSA y se reanuda luego."""
+
+    def __init__(self, mensaje: str, reanudar_en: float | None = None):
+        PausaCuota.__init__(self, mensaje, "chatgpt", reanudar_en)
 
 
 LIMITE_CHATGPT_RE = re.compile(r"usage limit|rate limit|too many requests|\b429\b|try again (in|at)|limit reached", re.I)
@@ -276,8 +281,13 @@ class ChatGPT:
 
     def generar_lote(self, trabajos: list[tuple[str, Path]], aspecto: str = "16:9") -> list[dict]:
         """trabajos = [(prompt, destino), …]. Una sola llamada a Codex. Devuelve un dict por imagen
-        ({"error": …} si esa no ha salido). Lanza LimiteChatGPT si salta el límite de uso."""
+        ({"error": …} si esa no ha salido). Lanza LimiteChatGPT si salta el límite de uso.
+        Ocupa un hueco de agente (AGENTES_MAX_PARALELO) mientras trabaja Codex."""
         self.comprobar_sesion()
+        with agentes.agente("codex", f"ChatGPT: {len(trabajos)} imagen(es)"):
+            return self._generar_lote(trabajos, aspecto)
+
+    def _generar_lote(self, trabajos: list[tuple[str, Path]], aspecto: str) -> list[dict]:
         env = self.entorno()
         tam = {"16:9": "1536x1024 landscape (16:9 framing)", "9:16": "1024x1536 portrait",
                "1:1": "1024x1024"}.get(aspecto, "1536x1024 landscape")
@@ -290,6 +300,7 @@ class ChatGPT:
             for nombre_f, (prompt, _) in zip(nombres, trabajos):
                 partes.append(f"- {nombre_f}: {prompt}")
             partes.append("\nDo not create or modify any other file. When done, reply only with the saved file names.")
+            fragmentos.anotar_llamada("codex", "", "\n".join(partes))
             ultimo = Path(tmp) / "last_message.txt"
             cmd = [self.ruta(), "exec", "--json", "-m", os.getenv("CODEX_MODEL") or "gpt-6.1-sol",
                    "-c", f"model_reasoning_effort={os.getenv('CODEX_EFFORT') or 'medium'}",
@@ -306,7 +317,7 @@ class ChatGPT:
                 if LIMITE_CHATGPT_RE.search(texto):
                     raise LimiteChatGPT("Se ha alcanzado el límite de uso de la suscripción de ChatGPT. No se reintenta: "
                                         "vuelve a lanzarlo cuando se reinicie (lo ya hecho se reutiliza). "
-                                        f"Detalle: {texto[-300:].strip()}")
+                                        f"Detalle: {texto[-300:].strip()}", reanudar_en=reanudar_de_texto(texto))
                 if r.returncode != 0 and re.search(r"not logged in|unauthori[sz]ed|\b401\b", texto, re.I):
                     raise ErrorMiniatura("Codex no tiene sesión válida de ChatGPT. Detalle: " + texto[-300:].strip())
                 if r.returncode != 0:

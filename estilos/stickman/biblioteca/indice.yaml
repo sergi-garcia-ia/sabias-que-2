@@ -1,0 +1,906 @@
+# Índice de la biblioteca de activos del estilo stickman. Lo mantiene el motor (motor/biblioteca.py):
+# cada activo nuevo se añade aquí con sus metadatos para que los vídeos siguientes lo reutilicen.
+activos:
+- id: franz_pie
+  tipo: personaje
+  archivo: personajes/franz_pie.svg
+  etiquetas:
+  - verdugo
+  - franz schmidt
+  - capucha roja
+  - hacha
+  - de pie
+  - protagonista
+  epoca: siglo XVI
+  tema: justicia medieval, verdugos, Sacro Imperio
+  descripcion: Verdugo de capucha roja con esclavina, jubón pardo, calzas bicolor; de pie con el hacha apoyada en
+    el suelo
+  coste: sesión de Claude Code (skill stickman-avanzado), 1 dic 2026
+  variantes:
+    caras:
+    - neutro
+    - serio
+    - triste
+    - sorprendido
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: franz_camina
+  tipo: personaje
+  archivo: personajes/franz_camina.svg
+  etiquetas:
+  - verdugo
+  - franz schmidt
+  - capucha roja
+  - caminando
+  - andar
+  - protagonista
+  epoca: siglo XVI
+  tema: justicia medieval, verdugos
+  descripcion: El mismo verdugo caminando hacia la derecha, sin hacha
+  coste: sesión de Claude Code (skill stickman-avanzado), 1 dic 2026
+  variantes:
+    caras:
+    - neutro
+    - serio
+    - triste
+    - sorprendido
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: franz_escribe
+  tipo: personaje
+  archivo: personajes/franz_escribe.svg
+  etiquetas:
+  - verdugo
+  - franz schmidt
+  - escribiendo
+  - cuaderno
+  - diario
+  - vela
+  - sentado
+  - mesa
+  - pluma
+  epoca: siglo XVI
+  tema: justicia medieval, verdugos
+  descripcion: El verdugo sentado en un taburete escribiendo en su cuaderno a la luz de una vela
+  coste: sesión de Claude Code (skill stickman-avanzado), 1 dic 2026
+  variantes:
+    caras:
+    - neutro
+    - serio
+    - triste
+    - sorprendido
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: heinrich
+  tipo: personaje
+  archivo: personajes/heinrich.svg
+  etiquetas:
+  - leñador
+  - campesino
+  - barba
+  - hacha pequeña
+  - padre
+  - heinrich schmidt
+  epoca: siglo XVI
+  tema: oficios medievales
+  descripcion: Leñador barbudo con gorro de lana y túnica oliva, hacha pequeña colgando
+  coste: sesión de Claude Code (skill stickman-avanzado), 1 dic 2026
+  variantes:
+    caras:
+    - neutro
+    - miedo
+    - triste
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: margrave
+  tipo: personaje
+  archivo: personajes/margrave.svg
+  etiquetas:
+  - noble
+  - señor
+  - margrave
+  - aristócrata
+  - señalando
+  - ordenando
+  - birrete con pluma
+  - espada
+  epoca: siglo XVI
+  tema: nobleza del Renacimiento alemán
+  descripcion: Noble guerrero con birrete de pluma, jubón acuchillado azul pizarra y cadena de oro, señalando al
+    frente
+  coste: sesión de Claude Code (skill stickman-avanzado), 1 dic 2026
+  variantes:
+    caras:
+    - ordenando
+    - serio
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: consejero
+  tipo: personaje
+  archivo: personajes/consejero.svg
+  etiquetas:
+  - concejal
+  - funcionario
+  - juez
+  - toga negra
+  - bolsa de monedas
+  - sueldo
+  - ciudad
+  epoca: siglo XVI
+  tema: gobierno de la ciudad, justicia
+  descripcion: Concejal de toga negra con cuello blanco que sostiene una bolsa de monedas
+  coste: sesión de Claude Code (skill stickman-avanzado), 1 dic 2026
+  variantes:
+    caras:
+    - neutro
+    - serio
+    - desprecio
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: vecino
+  tipo: personaje
+  archivo: personajes/vecino.svg
+  etiquetas:
+  - vecino
+  - artesano
+  - hombre del pueblo
+  - gente
+  - multitud
+  - barba gris
+  epoca: siglo XVI
+  tema: vida urbana medieval
+  descripcion: Hombre del pueblo con gorro y túnica parda (variante recoloreada de heinrich, sin hacha)
+  coste: derivado de otro activo por recoloreado (0 llamadas)
+  variantes:
+    caras:
+    - neutro
+    - miedo
+    - triste
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: vecina
+  tipo: personaje
+  archivo: personajes/vecina.svg
+  etiquetas:
+  - vecina
+  - mujer del pueblo
+  - gente
+  - multitud
+  - vestido granate
+  - toca
+  epoca: siglo XVI
+  tema: vida urbana medieval
+  descripcion: Mujer del pueblo de vestido largo granate y toca (variante recoloreada de consejero)
+  coste: derivado de otro activo por recoloreado (0 llamadas)
+  variantes:
+    caras:
+    - neutro
+    - serio
+    - desprecio
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: plaza
+  tipo: escenario
+  archivo: escenarios/plaza.svg
+  etiquetas:
+  - plaza
+  - ciudad
+  - calle
+  - pueblo
+  - mercado
+  - cadalso
+  - pozo
+  - iglesia
+  - casas de entramado
+  - taberna
+  - exterior
+  - día
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: 'Plaza de Núremberg en día cubierto: casas de entramado, iglesia, cadalso de madera, pozo y adoquines.
+    Panorámica 3840x1080'
+  zonas_libres_x:
+  - - 150
+    - 1500
+  - - 1700
+    - 2400
+  - - 3000
+    - 3300
+  suelo_y: 900
+  coste: generador determinista biblioteca/generadores (0 llamadas)
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+  referencia: referencias/escena_plaza.png
+  luz: dia_cubierto
+  descripcion_en: 'the cobbled main square of a small German imperial town in the 16th century: half-timbered houses
+    with dark oak beams and cream plaster, overhanging upper floors, stone ground floors, red-brown tiled roofs,
+    a stone well, a hanging tavern sign, a hazy grey stone church tower in the background'
+  referencia_con_personajes: true
+- id: casa
+  tipo: escenario
+  archivo: escenarios/casa.svg
+  etiquetas:
+  - interior
+  - casa
+  - habitación
+  - noche
+  - chimenea
+  - fuego
+  - ventana
+  - río
+  - estantes
+  - remedios
+  - sanador
+  - espada
+  epoca: siglos XV-XVII
+  tema: casa de un verdugo / sanador
+  descripcion: Interior de piedra y madera de noche con ventana al río, chimenea encendida, estantes de remedios
+    y espada colgada. 2880x1080
+  zonas_libres_x:
+  - - 1050
+    - 1650
+  - - 1850
+    - 2250
+  suelo_y: 900
+  coste: generador determinista biblioteca/generadores (0 llamadas)
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+  luz: interior_noche
+  descripcion_en: 'the modest timber-and-stone house of the town executioner: heavy wooden desk, shelves with a
+    few books and jars, wooden ceiling beams, a small leaded window showing the dark slate-blue night'
+  referencia: ilustraciones/casa_franz_escribe.png
+  referencia_con_personajes: true
+- id: mapa_imperio
+  tipo: diagrama
+  archivo: diagramas/mapa_imperio.svg
+  etiquetas:
+  - mapa
+  - sur de alemania
+  - sacro imperio
+  - baviera
+  - franconia
+  - núremberg
+  - hof
+  - danubio
+  - rin
+  - meno
+  epoca: siglo XVI
+  tema: geografía del Sacro Imperio
+  descripcion: Mapa de papel del sur del Sacro Imperio con ríos, bosques, Alpes y puntos de ciudad rotulables
+  puntos:
+  - punto_nuremberg
+  - punto_hof
+  - punto_bamberg
+  - punto_kulmbach
+  - punto_augsburgo
+  - punto_ratisbona
+  coste: generador determinista biblioteca/generadores (0 llamadas)
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: dinastias
+  tipo: diagrama
+  archivo: diagramas/dinastias.svg
+  etiquetas:
+  - árbol genealógico
+  - familia
+  - dinastía
+  - herencia
+  - generaciones
+  - matrimonio
+  - verdugos
+  epoca: siglo XVI
+  tema: familias de verdugos
+  descripcion: Árbol de 3 generaciones de familias de verdugos unidas por matrimonio, con la espada como eje
+  coste: generador determinista biblioteca/generadores (0 llamadas)
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T18:07:16+01:00'
+- id: hoja_franz
+  tipo: hoja
+  personaje: franz
+  archivo: referencias/hoja_franz.png
+  etiquetas:
+  - verdugo
+  - franz schmidt
+  - capucha roja
+  - hoja de personaje
+  epoca: siglo XVI
+  tema: justicia medieval
+  descripcion: Hoja de personaje del verdugo (Atlas, generador del bot)
+  descripcion_en: 'the town executioner Franz Schmidt: open-faced deep red wool hood with shoulder cape (#A3282A,
+    shadow #6E1A1C) framing the white round face, thick eyebrows, padded dark brown-grey buttoned doublet (#4F4538),
+    wide black leather belt with iron buckle and a small leather pouch, two-tone hose (left leg dark red #7A2A26,
+    right leg dark brown #4A3A2C), leather wrist bracers, brown leather shoes'
+  coste: 0 (Atlas, generador del bot)
+  video_origen: ejemplo Atlas medieval
+  creado: '2026-12-01T18:47:46+01:00'
+- id: hoja_consejero
+  tipo: hoja
+  personaje: consejero
+  archivo: referencias/hoja_consejero.png
+  etiquetas:
+  - consejero
+  - regidor
+  - alcalde
+  - autoridad
+  - hoja de personaje
+  epoca: siglo XV-XVI
+  tema: gobierno municipal
+  descripcion: Hoja del regidor/alcalde (Atlas); sirve de consejero de Núremberg
+  descripcion_en: 'a town councillor: green rolled chaperon hat, short grey beard, ankle-length deep blue houppelande
+    (#2E4A7A) trimmed with cream fur, thin red belt, heavy gold chain of office with a round medallion, dark wood
+    staff of office'
+  coste: 0 (Atlas, generador del bot)
+  video_origen: ejemplo Atlas medieval
+  creado: '2026-12-01T18:47:46+01:00'
+- id: ficha_heinrich
+  tipo: figurante
+  personaje: heinrich
+  necesita_hoja: true
+  etiquetas:
+  - heinrich schmidt
+  - leñador
+  - padre
+  - verdugo forzoso
+  epoca: siglo XVI
+  tema: justicia medieval
+  descripcion: Heinrich Schmidt, leñador de Hof, padre de Franz
+  descripcion_en: 'Heinrich Schmidt, a burly woodcutter in his forties: full brown beard (#4E3D34), brown felt cap,
+    moss-green wool tunic (#5D6B45) to mid-thigh with a rope belt, brown hose, heavy brown boots (#60483A), a woodcutter''s
+    axe'
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: ficha_margrave
+  tipo: figurante
+  personaje: margrave
+  necesita_hoja: true
+  etiquetas:
+  - margrave
+  - alberto alcibiades
+  - noble
+  - señor
+  epoca: siglo XVI
+  tema: nobleza del Sacro Imperio
+  descripcion: Margrave Alberto Alcibíades de Brandeburgo-Kulmbach
+  descripcion_en: 'Margrave Albert Alcibiades, a haughty young German prince of the 1550s: black flat beret with
+    a white feather, short dark beard, slashed dark-blue doublet with gold trim and puffed sleeves, black fur-lined
+    short cape, gold chain, black hose, sword at his hip'
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: fig_vecino
+  tipo: figurante
+  personaje: vecino
+  etiquetas:
+  - vecino
+  - artesano
+  - pueblo
+  epoca: siglo XVI
+  tema: vida urbana
+  descripcion: Vecino de la villa
+  descripcion_en: a male townsman in a brown wool tunic, felt cap and grey hose
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: fig_vecina
+  tipo: figurante
+  personaje: vecina
+  etiquetas:
+  - vecina
+  - mujer
+  - pueblo
+  epoca: siglo XVI
+  tema: vida urbana
+  descripcion: Vecina de la villa
+  descripcion_en: a townswoman in a long maroon dress, white linen coif and a grey shawl
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: fig_franz_nino
+  tipo: figurante
+  personaje: franz_nino
+  etiquetas:
+  - franz niño
+  - hijo
+  - aprendiz
+  epoca: siglo XVI
+  tema: justicia medieval
+  descripcion: Franz de niño (unos 12 años)
+  descripcion_en: young Franz, a boy of about twelve, smaller (3.5 heads tall), in a small dark red hood without
+    cape and a simple brown tunic
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: fig_artesano
+  tipo: figurante
+  personaje: artesano
+  etiquetas:
+  - maestro artesano
+  - gremio
+  epoca: siglo XVI
+  tema: gremios
+  descripcion: Maestro artesano de un gremio
+  descripcion_en: a guild master craftsman in a leather apron over a grey shirt, rolled sleeves, a small black cap
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: fig_multitud
+  tipo: figurante
+  personaje: multitud
+  etiquetas:
+  - multitud
+  - gentío
+  - pueblo
+  epoca: siglo XVI
+  tema: vida urbana
+  descripcion: Grupo de vecinos
+  descripcion_en: a group of townsfolk in muted brown, grey, ochre and dull green tunics, hoods and coifs
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: esc_bosque_hof
+  tipo: escenario
+  luz: amanecer
+  etiquetas:
+  - bosque
+  - hof
+  - leñador
+  epoca: siglo XVI
+  tema: campo
+  descripcion: Bosque junto a Hof
+  descripcion_en: a dense Franconian pine forest outside the small town of Hof, chopped logs and a woodpile, the
+    town walls and roofs faintly visible through the trees
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: esc_taller
+  tipo: escenario
+  luz: dia_cubierto
+  etiquetas:
+  - taller
+  - gremio
+  - artesanos
+  epoca: siglo XVI
+  tema: gremios
+  descripcion: Puerta de un taller gremial
+  descripcion_en: 'the open doorway of a guild workshop on a narrow street: a carved guild sign above the door,
+    workbenches and tools inside'
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: esc_taberna
+  tipo: escenario
+  luz: interior_noche
+  etiquetas:
+  - taberna
+  - mesa
+  - banco
+  epoca: siglo XVI
+  tema: vida urbana
+  descripcion: Taberna
+  descripcion_en: a dim tavern with long wooden benches and tables, tankards, a fireplace with a small fire at the
+    back
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: esc_puerta_nuremberg
+  tipo: escenario
+  luz: dia_cubierto
+  etiquetas:
+  - nuremberg
+  - puerta
+  - murallas
+  - ciudad
+  epoca: siglo XVI
+  tema: ciudades imperiales
+  descripcion: Puerta de Núremberg
+  descripcion_en: 'the road leading to a great fortified city gate of Nuremberg: round stone gate tower with a conical
+    roof, high red sandstone walls, the castle on the hill behind'
+  video_origen: ''
+  creado: '2026-12-01T18:47:46+01:00'
+- id: casa_franz_escribe
+  tipo: ilustracion
+  archivo: ilustraciones/casa_franz_escribe.png
+  etiquetas:
+  - franz
+  - casa
+  - escribe
+  - cuaderno
+  - noche
+  - vela
+  epoca: siglo XVI
+  tema: justicia medieval
+  personajes:
+  - franz:pensativo
+  escenario: casa
+  tipo_plano: plano_medio
+  descripcion: Franz escribe su cuaderno de noche a la luz de una vela (prueba comparativa ChatGPT)
+  coste: ChatGPT (Codex, suscripción), 1 imagen
+  video_origen: comparativa stickman 1 dic 2026
+  creado: '2026-12-01T18:47:46+01:00'
+- id: ref_casa_vacia
+  tipo: escenario
+  archivo: referencias/ref_casa_vacia.png
+  etiquetas:
+  - interior
+  - casa
+  - habitación
+  - noche
+  - chimenea
+  - fuego
+  - ventana
+  - río
+  - estantes
+  - remedios
+  - sanador
+  - espada
+  - vacío
+  - referencia
+  epoca: siglos XV-XVII
+  tema: casa de un verdugo / sanador
+  luz: interior_noche
+  descripcion: Interior de piedra y madera de noche con ventana al río, chimenea encendida, estantes de remedios
+    y espada colgada. 2880x1080 (vacío, referencia para ChatGPT)
+  descripcion_en: 'the modest timber-and-stone house of the town executioner: heavy wooden desk, shelves with a
+    few books and jars, wooden ceiling beams, a small leaded window showing the dark slate-blue night'
+  de_escenario: casa
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:10:29+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: ref_plaza_vacia
+  tipo: escenario
+  archivo: referencias/ref_plaza_vacia.png
+  etiquetas:
+  - plaza
+  - ciudad
+  - calle
+  - pueblo
+  - mercado
+  - cadalso
+  - pozo
+  - iglesia
+  - casas de entramado
+  - taberna
+  - exterior
+  - día
+  - vacío
+  - referencia
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  luz: dia_cubierto
+  descripcion: 'Plaza de Núremberg en día cubierto: casas de entramado, iglesia, cadalso de madera, pozo y adoquines.
+    Panorámica 3840x1080 (vacío, referencia para ChatGPT)'
+  descripcion_en: 'the cobbled main square of a small German imperial town in the 16th century: half-timbered houses
+    with dark oak beams and cream plaster, overhanging upper floors, stone ground floors, red-brown tiled roofs,
+    a stone well, a hanging tavern sign, a hazy grey stone church tower in the background'
+  de_escenario: plaza
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:10:42+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: hoja_heinrich
+  tipo: hoja
+  personaje: heinrich
+  archivo: referencias/hoja_heinrich.png
+  etiquetas:
+  - heinrich schmidt
+  - leñador
+  - padre
+  - verdugo forzoso
+  - hoja de personaje
+  epoca: siglo XVI
+  tema: justicia medieval
+  descripcion: 'Hoja de personaje: Heinrich Schmidt, leñador de Hof, padre de Franz'
+  descripcion_en: 'Heinrich Schmidt, a burly woodcutter in his forties: full brown beard (#4E3D34), brown felt cap,
+    moss-green wool tunic (#5D6B45) to mid-thigh with a rope belt, brown hose, heavy brown boots (#60483A), a woodcutter''s
+    axe'
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:11:37+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: hoja_margrave
+  tipo: hoja
+  personaje: margrave
+  archivo: referencias/hoja_margrave.png
+  etiquetas:
+  - margrave
+  - alberto alcibiades
+  - noble
+  - señor
+  - hoja de personaje
+  epoca: siglo XVI
+  tema: nobleza del Sacro Imperio
+  descripcion: 'Hoja de personaje: Margrave Alberto Alcibíades de Brandeburgo-Kulmbach'
+  descripcion_en: 'Margrave Albert Alcibiades, a haughty young German prince of the 1550s: black flat beret with
+    a white feather, short dark beard, slashed dark-blue doublet with gold trim and puffed sleeves, black fur-lined
+    short cape, gold chain, black hose, sword at his hip'
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:11:57+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_plaza_franz_e7c480
+  tipo: ilustracion
+  archivo: ilustraciones/il_plaza_franz_e7c480.png
+  clave: e7c480b242
+  tipo_plano: primer_plano
+  personajes:
+  - franz:triste
+  escenario: plaza
+  objetos: ''
+  etiquetas:
+  - franz
+  - triste
+  - plaza
+  - primer_plano
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: looking down at his own gloved right hand
+  lado: izq
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:13:07+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_plaza_franz_vecina_vecino_c9906b
+  tipo: ilustracion
+  archivo: ilustraciones/il_plaza_franz_vecina_vecino_c9906b.png
+  clave: c9906b2a77
+  tipo_plano: plano_general
+  personajes:
+  - franz:serio
+  - vecina:desprecio
+  - vecino:miedo
+  escenario: plaza
+  objetos: ''
+  etiquetas:
+  - franz
+  - vecina
+  - vecino
+  - serio
+  - desprecio
+  - miedo
+  - plaza
+  - plano_general
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: Franz walks alone across the square; a townswoman and a townsman step back from him, keeping their
+    distance
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:13:15+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_casa_objeto_907ed2
+  tipo: ilustracion
+  archivo: ilustraciones/il_casa_objeto_907ed2.png
+  clave: 907ed20bfa
+  tipo_plano: inserto_objeto
+  personajes: []
+  escenario: casa
+  objetos: a thick leather-bound notebook lying open on a heavy wooden desk, its pages covered in neat rows of tiny
+    unreadable ink squiggles, a goose quill and an inkpot, a small candle
+  etiquetas:
+  - casa
+  - inserto_objeto
+  epoca: siglos XV-XVII
+  tema: casa de un verdugo / sanador
+  descripcion: a thick leather-bound notebook lying open on a heavy wooden desk, its pages covered in neat rows
+    of tiny unreadable ink squiggles, a goose quill and an inkpot, a small candle
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:14:11+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_plaza_franz_consejero_6feac7
+  tipo: ilustracion
+  archivo: ilustraciones/il_plaza_franz_consejero_6feac7.png
+  clave: 6feac7428e
+  tipo_plano: plano_medio
+  personajes:
+  - franz:neutro
+  - consejero:serio
+  escenario: plaza
+  objetos: ''
+  etiquetas:
+  - franz
+  - consejero
+  - neutro
+  - serio
+  - plaza
+  - plano_medio
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: the town councillor hands Franz a small purse of coins and a sealed letter
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:14:28+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_esc_puerta_nuremberg_franz_7ba9d9
+  tipo: ilustracion
+  archivo: ilustraciones/il_esc_puerta_nuremberg_franz_7ba9d9.png
+  clave: 7ba9d9e225
+  tipo_plano: plano_general
+  personajes:
+  - franz:serio
+  escenario: esc_puerta_nuremberg
+  objetos: ''
+  etiquetas:
+  - franz
+  - serio
+  - esc_puerta_nuremberg
+  - plano_general
+  epoca: siglo XVI
+  tema: ciudades imperiales
+  descripcion: Franz walks along the road toward the city gate, small in the frame, seen from behind at three-quarter
+    view
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:15:42+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_casa_franz_6741a0
+  tipo: ilustracion
+  archivo: ilustraciones/il_casa_franz_6741a0.png
+  clave: 6741a027b3
+  tipo_plano: primer_plano
+  personajes:
+  - franz:pensativo
+  escenario: casa
+  objetos: ''
+  etiquetas:
+  - franz
+  - pensativo
+  - casa
+  - primer_plano
+  epoca: siglos XV-XVII
+  tema: casa de un verdugo / sanador
+  descripcion: holding a quill above his notebook, lit on one side by a candle
+  lado: izq
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:15:46+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_esc_taller_franz_artesano_7102ca
+  tipo: ilustracion
+  archivo: ilustraciones/il_esc_taller_franz_artesano_7102ca.png
+  clave: 7102ca252d
+  tipo_plano: plano_medio
+  personajes:
+  - franz:triste
+  - artesano:enfadado
+  escenario: esc_taller
+  objetos: ''
+  etiquetas:
+  - franz
+  - artesano
+  - triste
+  - enfadado
+  - esc_taller
+  - plano_medio
+  epoca: siglo XVI
+  tema: gremios
+  descripcion: a guild master blocks his workshop doorway with one arm, refusing to let Franz in
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:16:58+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_esc_taberna_franz_multitud_8c794a
+  tipo: ilustracion
+  archivo: ilustraciones/il_esc_taberna_franz_multitud_8c794a.png
+  clave: 8c794a9a68
+  tipo_plano: plano_general
+  personajes:
+  - franz:triste
+  - multitud:desprecio
+  escenario: esc_taberna
+  objetos: ''
+  etiquetas:
+  - franz
+  - multitud
+  - triste
+  - desprecio
+  - esc_taberna
+  - plano_general
+  epoca: siglo XVI
+  tema: vida urbana
+  descripcion: Franz sits alone at the end of a long bench; the other drinkers have moved to the far table and stare
+    at him
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:17:02+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_esc_bosque_hof_heinrich_4e4cef
+  tipo: ilustracion
+  archivo: ilustraciones/il_esc_bosque_hof_heinrich_4e4cef.png
+  clave: 4e4cef9b83
+  tipo_plano: plano_medio
+  personajes:
+  - heinrich:neutro
+  escenario: esc_bosque_hof
+  objetos: ''
+  etiquetas:
+  - heinrich
+  - neutro
+  - esc_bosque_hof
+  - plano_medio
+  epoca: siglo XVI
+  tema: campo
+  descripcion: Heinrich splits a log with his woodcutter's axe next to a woodpile
+  lado: centro
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:17:54+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_esc_bosque_hof_heinrich_franz_nino_063adf
+  tipo: ilustracion
+  archivo: ilustraciones/il_esc_bosque_hof_heinrich_franz_nino_063adf.png
+  clave: 063adfeff4
+  tipo_plano: plano_medio
+  personajes:
+  - heinrich:serio
+  - franz_nino:serio
+  escenario: esc_bosque_hof
+  objetos: ''
+  etiquetas:
+  - heinrich
+  - franz_nino
+  - serio
+  - serio
+  - esc_bosque_hof
+  - plano_medio
+  epoca: siglo XVI
+  tema: campo
+  descripcion: Heinrich teaches young Franz to hold a heavy two-handed sword correctly, guiding his arms
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:18:15+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_plaza_margrave_multitud_f869e8
+  tipo: ilustracion
+  archivo: ilustraciones/il_plaza_margrave_multitud_f869e8.png
+  clave: f869e813a3
+  tipo_plano: plano_general
+  personajes:
+  - margrave:serio
+  - multitud:miedo
+  escenario: plaza
+  objetos: ''
+  etiquetas:
+  - margrave
+  - multitud
+  - serio
+  - miedo
+  - plaza
+  - plano_general
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: the margrave strides into the square flanked by two guards with halberds; the townsfolk step back
+  lado: centro
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:19:17+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_plaza_margrave_heinrich_c4d9dc
+  tipo: ilustracion
+  archivo: ilustraciones/il_plaza_margrave_heinrich_c4d9dc.png
+  clave: c4d9dc0d58
+  tipo_plano: plano_medio
+  personajes:
+  - margrave:ordenando
+  - heinrich:miedo
+  escenario: plaza
+  objetos: ''
+  etiquetas:
+  - margrave
+  - heinrich
+  - ordenando
+  - miedo
+  - plaza
+  - plano_medio
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: the margrave points at Heinrich and orders him to step forward; Heinrich recoils, frightened
+  lado: null
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:19:36+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual
+- id: il_plaza_heinrich_9cd48d
+  tipo: ilustracion
+  archivo: ilustraciones/il_plaza_heinrich_9cd48d.png
+  clave: 9cd48d33da
+  tipo_plano: primer_plano
+  personajes:
+  - heinrich:triste
+  escenario: plaza
+  objetos: ''
+  etiquetas:
+  - heinrich
+  - triste
+  - plaza
+  - primer_plano
+  epoca: siglos XV-XVII
+  tema: ciudad alemana medieval / renacentista
+  descripcion: head lowered, shoulders slumped
+  lado: izq
+  video_origen: prueba/2026-12-01_como-era-vivir-siendo-verdugo-en-la-edad-media
+  creado: '2026-12-01T19:20:27+01:00'
+  coste: ChatGPT (Codex, suscripción), perfil actual

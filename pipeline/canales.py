@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from pipeline.estilos import registro
+from pipeline import marca_agua
 
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA_CANALES = RAIZ / "canales"
@@ -110,6 +111,13 @@ def validar_canal(datos, canal_id: str = "?") -> dict:
     if "extra" in reglas and not isinstance(reglas["extra"], dict):
         errores.append("«reglas.extra» debe ser un diccionario (clave: valor)")
 
+    if "marca_agua" in datos:
+        marca_agua.validar_bloque(datos.get("marca_agua"), errores)
+    for campo_url in ("url_youtube", "youtube"):
+        if campo_url in datos:
+            marca_agua.validar_url_youtube(datos.get(campo_url), errores, campo_url)
+            break
+
     if errores:
         raise CanalInvalido(
             f"Canal «{canal_id}» no válido (canales/{canal_id}.yaml):\n  - " + "\n  - ".join(errores)
@@ -120,6 +128,10 @@ def validar_canal(datos, canal_id: str = "?") -> dict:
     canal["voz"] = {"modelo": MODELO_VOZ_POR_DEFECTO, "transcripcion": True, "palabras_por_minuto": None,
                     **voz, "velocidad": voz.get("velocidad", 1.0)}
     canal["reglas"] = {**REGLAS_POR_DEFECTO, **reglas}
+    ma = datos.get("marca_agua") if isinstance(datos.get("marca_agua"), dict) else {}
+    canal["marca_agua"] = {**marca_agua.POR_DEFECTO, **ma}
+    url = (datos.get("url_youtube") or datos.get("youtube") or "")
+    canal["url_youtube"] = url.strip() if isinstance(url, str) else ""
     return canal
 
 

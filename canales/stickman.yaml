@@ -1,0 +1,48 @@
+# Canal stickman. El canal en YouTube aún no está creado: no configurar ni publicar nada sin el OK de Sergi.
+# Handle elegido por Sergi (1 dic 2026): @sabiasque_stickman
+# Atlas lo comprobó desde fuera a las 19:39 (Europe/Madrid): nadie lo usaba (YouTube devolvía 404).
+# @sabiasquestickman, sin guion bajo, ya es de otro canal. La disponibilidad definitiva solo se confirma al crear el canal.
+nombre: "Todo lo cuenta Stickman"
+idioma: es
+nicho: "Historias de «qué pasaría si…» en segunda persona, con datos históricos reales y un giro humano (oficios, leyes y vidas de otra época)"
+
+voz:
+  proveedor: openspeaker                 # ai33 / OpenSpeaker
+  id: "elevenlabs_w5dVoIaN7PmYJH3s3f2r"  # «Alejandro - Authoritative & Clear» (es-ES). PROVISIONAL hasta que Sergi elija la voz de este canal
+  modelo: eleven_multilingual_v2
+  velocidad: 1.0
+  transcripcion: true
+
+estilo: stickman
+
+reglas:
+  duracion_objetivo: "8-12 min"          # decisión de Sergi; el guion apunta al punto medio (10 min)
+  tono: "Narrativo y cercano, en segunda persona («imagina que eres…»), sin sensacionalismo ni giros fantásticos"
+  palabras_prohibidas:
+    - "increíble"
+    - "no vas a creer"
+    - "brutal"
+  frase_cierre: ""
+  subtitulos_quemados: true              # decisión de Sergi: quemados en la imagen
+  formato_miniatura: "16:9"
+  miniatura_proveedor: chatgpt
+  miniatura_variantes: 10
+  miniatura_proveedores: [grok_imagine_web, chatgpt, nanobanana_flow]
+  etiquetas_fijas:
+    - qué pasaría si
+    - stickman
+    - historia
+  extra:
+    musica: por_tema                     # la música se elige según el tema de cada vídeo (estilo stickman, sintetizada)
+    fuentes_minimas: 2
+
+# El canal aún no existe en YouTube: no poner url_youtube (si se pusiera, iría a los metadatos).
+# Prevista, para cuando se cree: https://www.youtube.com/@sabiasque_stickman
+# url_youtube: "https://www.youtube.com/@sabiasque_stickman"
+
+marca_agua:
+  activa: true
+  # texto: ""                            # vacío = se usa «nombre» (Todo lo cuenta Stickman)
+  intervalo_s: 30
+  opacidad: 0.30
+  nombre_confirmado: true                # nombre cerrado por Sergi el 1 dic 2026

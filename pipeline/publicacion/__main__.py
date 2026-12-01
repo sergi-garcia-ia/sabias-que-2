@@ -12,9 +12,12 @@ import os
 import sys
 from pathlib import Path
 
+from pipeline import cuota
+from pipeline.proceso import anotar_fallo, preparar_fase
+from pipeline.cuota import PausaCuota
 from pipeline.ficha.__main__ import mostrar as mostrar_ficha
 from pipeline.ficha.generador import generar_ficha
-from pipeline.guion.claude import ErrorGuion, LimiteClaude
+from pipeline.guion.claude import ErrorGuion
 from pipeline.miniatura.__main__ import mostrar as mostrar_miniatura
 from pipeline.miniatura.generador import generar_miniatura
 from pipeline.miniatura.proveedores import ErrorMiniatura, FondoPendiente
@@ -34,14 +37,19 @@ def main(argv=None) -> int:
     p.add_argument("--forzar", action="store_true", help="rehace los tres pasos aunque lo guardado valga")
     p.add_argument("--sin-variantes", action="store_true", help="no hace las variantes de la miniatura")
     a = p.parse_args(argv)
+    preparar_fase("publicacion", a.carpeta)
     fallos = []
+    pausas = []  # límites de cuota: no son fallos, el panel lo reanuda solo
     pendiente_principal = None
     print("== 1/3 Ficha (título, descripción, etiquetas)")
     ficha_ok = False
     try:
         mostrar_ficha(generar_ficha(a.carpeta, forzar=a.forzar))
         ficha_ok = True
-    except (LimiteClaude, ErrorGuion, ValueError, RuntimeError, FileNotFoundError) as e:
+    except PausaCuota as e:
+        pausas.append(e)
+        print(f"PAUSADO: {e}", file=sys.stderr)
+    except (ErrorGuion, ValueError, RuntimeError, FileNotFoundError) as e:
         fallos.append(f"ficha: {e}")
         print(f"ERROR: {e}", file=sys.stderr)
     print("\n== 2/3 Miniatura")
@@ -58,7 +66,10 @@ def main(argv=None) -> int:
         from pipeline.miniatura.variantes import generar_todas
         try:
             for prov, r in generar_todas(a.carpeta, confirmado=a.confirmar, forzar=a.forzar).items():
-                if "error" in r:
+                if r.get("pausa_cuota"):
+                    pausas.append(PausaCuota(r["error"], r["pausa_cuota"]["proveedor"], r["pausa_cuota"]["reanudar_en"]))
+                    print(f"  variantes {prov}: PAUSADO por cuota ({r['error'][:200]})", file=sys.stderr)
+                elif "error" in r:
                     fallos.append(f"variantes {prov}: {r['error']}")
                     print(f"  variantes {prov}: ERROR {r['error']}", file=sys.stderr)
                 else:
@@ -66,7 +77,10 @@ def main(argv=None) -> int:
                     hechas = sum(1 for v in m["variantes"] if v.get("archivo"))
                     extra = f", {r['pendientes_importar']} por importar a mano" if r["pendientes_importar"] else ""
                     print(f"  variantes {prov}: {hechas}/{len(m['variantes'])} listas{extra}")
-        except (LimiteClaude, ErrorGuion, ErrorMiniatura, ValueError, RuntimeError, FileNotFoundError) as e:
+        except PausaCuota as e:
+            pausas.append(e)
+            print(f"PAUSADO variantes: {e}", file=sys.stderr)
+        except (ErrorGuion, ErrorMiniatura, ValueError, RuntimeError, FileNotFoundError) as e:
             fallos.append(f"variantes: {e}")
             print(f"ERROR variantes: {e}", file=sys.stderr)
     pendientes = dict(leer_estado(a.carpeta).get("pendiente_importar") or {})
@@ -87,7 +101,16 @@ def main(argv=None) -> int:
         print(f"Falta {len(fallos)} paso(s):")
         for f in fallos:
             print(f"  - {f}")
+        try:
+            anotar_fallo("publicacion", a.carpeta, " | ".join(fallos), origen="automatico")
+        except Exception:  # noqa: BLE001
+            pass
         return 1
+    if pausas:  # todo lo demás bien: se pausa hasta que se reinicie la cuota más tardía
+        horas = [x.reanudar_en for x in pausas if x.reanudar_en]
+        e = PausaCuota("; ".join(str(x)[:200] for x in pausas), ",".join(sorted({x.proveedor for x in pausas})),
+                       max(horas) if horas else None)
+        return cuota.salir(e)
     if leer_estado(a.carpeta).get("pendiente_importar"):
         print("Falta importar imágenes a mano (ver arriba); después vuelve a lanzarlo y se completa.")
     else:

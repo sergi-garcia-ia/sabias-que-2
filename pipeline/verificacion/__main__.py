@@ -2,6 +2,8 @@
 import argparse
 import sys
 
+from pipeline import cuota
+from pipeline.proceso import ReglaRota, anotar_fallo, preparar_fase
 from pipeline.guion.claude import ErrorGuion, LimiteClaude
 from pipeline.verificacion.verificador import verificar_guion
 from pipeline.video import RAIZ
@@ -19,12 +21,15 @@ def main(argv=None) -> int:
     p.add_argument("--sin-enlaces", action="store_true", help="no probar los enlaces de las fuentes")
     a = p.parse_args(argv)
     try:
+        preparar_fase("verificacion", a.carpeta)
         print("Verificando datos con Claude y búsquedas web… (puede tardar varios minutos)", flush=True)
         r = verificar_guion(a.carpeta, modelo=a.modelo, esfuerzo=a.esfuerzo, revisar_enlaces=not a.sin_enlaces)
-    except LimiteClaude as e:
-        print(f"PARADO: {e}", file=sys.stderr)
-        return 2
+    except LimiteClaude as e:  # límite de uso: pausa (el panel lo reanuda solo cuando se reinicia)
+        return cuota.salir(e)
     except (ErrorGuion, ValueError, RuntimeError, FileNotFoundError) as e:
+        anotar_fallo("verificacion", a.carpeta, str(e),
+                     origen="regla" if isinstance(e, ReglaRota) else "automatico",
+                     causa=str(e) if isinstance(e, ReglaRota) else None)
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
     d, m = r["datos"], r["datos"]["meta"]

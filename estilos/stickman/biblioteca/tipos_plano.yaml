@@ -1,0 +1,88 @@
+# Catálogo de TIPOS DE PLANO del estilo stickman (regla de Sergi, 1 dic 2026).
+# Cada fila de la tabla de planos (03_montaje/planos.csv) dice qué tipo es; el tipo convierte la fila en
+# prompt de ChatGPT + referencias + encuadre/cámara/cartela, sin escribir código por plano.
+# Marcadores del prompt: {escenario} {personajes} {accion} {objetos} {luz} {lado} {lado_opuesto}
+# generador: chatgpt (ilustración nueva o reutilizada de la biblioteca) | svg (activo SVG de la biblioteca:
+# mapas, esquemas) | tarjeta (cartela a pantalla completa, local) | reutilizar (imagen de otro plano) | especial
+tipos:
+  plano_general:
+    descripcion: Plano general de un escenario con 0-6 personajes (el primero es el principal)
+    generador: chatgpt
+    personajes: [0, 6]
+    requiere: [escenario]
+    camara: zoom
+    cartela_pos: arriba_centro
+    prompt: >-
+      16:9 wide establishing shot, seen slightly above eye level: {escenario}. {personajes} {accion} {objetos}
+      All characters stand in the lower two thirds of the frame; keep the top fifth of the frame free of faces
+      (sky, roofs or beams) for a title card.
+  plano_medio:
+    descripcion: Plano medio (de rodillas arriba) de 1-3 personajes interactuando
+    generador: chatgpt
+    personajes: [1, 3]
+    requiere: [escenario, accion]
+    camara: zoom
+    cartela_pos: arriba_centro
+    prompt: >-
+      16:9 medium shot, knees up. {personajes} {accion} {objetos} Setting: {escenario}. Heads in the middle
+      band of the frame, never touching the top edge; the top fifth of the frame shows only background.
+  primer_plano:
+    descripcion: Primer plano de UN personaje con una expresión concreta, en un tercio del cuadro
+    generador: chatgpt
+    personajes: [1, 1]
+    requiere: [escenario]
+    camara: zoom
+    lado: izq
+    cartela_pos: opuesta
+    caras: sujeto
+    prompt: >-
+      16:9 close-up, chest up, of ONE single character. {personajes} {accion} {objetos} The character is placed on the {lado} third
+      of the frame, turned slightly toward the center; the {lado_opuesto} half of the frame shows only the
+      softly detailed background of {escenario}, with no other faces.
+  inserto_objeto:
+    descripcion: Inserto de un objeto (sin caras; como mucho manos con guante blanco)
+    generador: chatgpt
+    personajes: [0, 0]
+    requiere: [objetos]
+    camara: zoom
+    cartela_pos: arriba_izq
+    prompt: >-
+      16:9 insert close-up shot of {objetos} {accion} Setting: {escenario}. No faces in the frame; only white
+      4-finger cartoon glove hands may appear.
+  reencuadre:
+    descripcion: Otro encuadre o movimiento de cámara sobre la imagen de otro plano o de la biblioteca (0 imágenes nuevas)
+    generador: reutilizar
+    requiere: [imagen]
+    camara: zoom
+    cartela_pos: arriba_der
+  mapa:
+    descripcion: Mapa SVG de la biblioteca con rótulos en sus puntos (etiqueta = "Texto@punto[:lado]; …")
+    generador: svg
+    requiere: [escenario]
+    camara: clave
+    cartela_pos: arriba_izq
+  diagrama_etiqueta:
+    descripcion: Esquema SVG de la biblioteca con una cartela que lo explica
+    generador: svg
+    requiere: [escenario, texto]
+    camara: zoom
+    cartela_pos: arriba_centro
+  tarjeta_texto:
+    descripcion: Cartela de papel a pantalla completa con una frase o cifra (sin imagen)
+    generador: tarjeta
+    requiere: [texto]
+    camara: zoom
+  especial:
+    descripcion: Plano que no encaja en ningún tipo; código a mano en motor/especiales/<modulo>.py (función plano)
+    generador: especial
+    requiere: [modulo]
+  hoja_personaje:
+    descripcion: Hoja de personaje (uso interno - la crea el motor si un personaje de la tabla no tiene hoja)
+    generador: chatgpt
+    interno: true
+    prompt: >-
+      Character model sheet on flat warm parchment (#EFE6D2), 16:9: the SAME single character shown at identical
+      height in front view, side profile and back view, full body, plus a large face close-up on the right.
+      Character: {personajes} Consistent costume and colors in every view. Only this character; the attached
+      reference sheet is ONLY a style reference (line weight, proportions, head formula) - do not draw that
+      character.

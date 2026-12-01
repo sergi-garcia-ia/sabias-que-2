@@ -137,3 +137,19 @@ Cada paso deja en la carpeta del vídeo `costes.md` (para leer) y `costes.json`.
 créditos medidos con el saldo (en € solo si pones OPENSPEAKER_EUR_POR_CREDITO); los dólares se pasan a euros con
 USD_EUR. `pipeline.gastos` avisa de los gastos que no encajan con lo normal y el panel para la cola hasta revisarlos.
 Panel siempre en marcha en Windows: `powershell -ExecutionPolicy Bypass -File panel\instalar_autoarranque.ps1`.
+
+## Control de gasto
+
+Detalle en [docs/CONTROL_GASTO.md](docs/CONTROL_GASTO.md).
+
+- **Máximo de agentes a la vez** (`AGENTES_MAX_PARALELO`, 2): Claude Code, Codex y navegador, contados entre
+  todos los procesos. Estado: `python -m pipeline.agentes`.
+- **Solo lo necesario**: cada paso envía trozos con tope; el tamaño de cada prompt queda en `costes.md`.
+- **Sin empezar de cero**: puntos de control dentro de cada paso; un corte de cuota deja el vídeo «Pausado por
+  cuota» y el panel lo reanuda solo a la hora de reinicio.
+- **Estimación antes de lanzar**: `python -m pipeline.estimar --canal prueba --minutos 10`; en el panel,
+  «Lanzar ahora» o «Esperar».
+
+## Resumen del sistema
+
+Para retomar el proyecto en una conversación nueva, lee primero [docs/RESUMEN_SISTEMA.md](docs/RESUMEN_SISTEMA.md): estilos, reglas no negociables y decisiones de coste.

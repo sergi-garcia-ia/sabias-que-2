@@ -36,3 +36,11 @@ reglas:
   extra:
     fuentes_minimas: 2                   # cada dato del guion con al menos 2 fuentes
     epocas_preferidas: ["Edad Media", "Edad Moderna", "siglo XIX"]
+
+# Marca de agua quemada en el encode final (pipeline/exportacion.py). Si se omite, se aplican estos valores.
+# url_youtube: "https://www.youtube.com/@TuCanal"   # opcional; se guarda en los metadatos del archivo
+marca_agua:
+  activa: true
+  # texto: ""                    # si se omite o queda vacío, se usa «nombre»
+  intervalo_s: 30                # base; cada tramo se desvía un poco, siempre entre 20 y 40 s
+  opacidad: 0.30                 # 25–35 %

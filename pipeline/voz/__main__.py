@@ -4,6 +4,9 @@ import argparse
 import sys
 
 from pipeline.video import RAIZ
+from pipeline import cuota
+from pipeline.proceso import ReglaRota, anotar_calidad, anotar_fallo, preparar_fase
+from pipeline.cuota import PausaCuota
 from pipeline.voz.locutor import LocucionFallida, estimar, generar_locucion
 from pipeline.voz.openspeaker import ClienteOpenSpeaker, ErrorOpenSpeaker
 
@@ -38,6 +41,7 @@ def main(argv=None) -> int:
             return 0
         if not a.carpeta:
             p.error("falta --carpeta (o --voces)")
+        preparar_fase("voz", a.carpeta, confirmado=a.confirmar, gastar_ai33=bool(a.confirmar))
         e = estimar(a.carpeta)
         print(f"Texto: {e['origen']} | {e['caracteres']} caracteres, {e['palabras']} palabras, {e['trozos']} trozo(s)")
         print(f"Voz: {e['voz']['voice_id']} ({e['voz']['modelo']}, velocidad {e['voz']['velocidad']})")
@@ -60,9 +64,17 @@ def main(argv=None) -> int:
         if not reutilizar:
             print("Generando la locución con OpenSpeaker…", flush=True)
         r = generar_locucion(a.carpeta, confirmado=a.confirmar, avisar_whatsapp=not a.sin_whatsapp, forzar=a.forzar)
-    except LocucionFallida:
+    except LocucionFallida as e:
+        anotar_calidad("voz", a.carpeta,
+                       "Que la locución pase el control de calidad (silencios, duración, transcripción).",
+                       str(e))
         return 3
+    except PausaCuota as e:  # cuota/conexión: pausa; al relanzar sigue desde el último trozo guardado
+        return cuota.salir(e)
     except (ErrorOpenSpeaker, ValueError, RuntimeError, FileNotFoundError, PermissionError) as e:
+        anotar_fallo("voz", a.carpeta, str(e),
+                     origen="regla" if isinstance(e, ReglaRota) else "automatico",
+                     causa=str(e) if isinstance(e, ReglaRota) else None)
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
     if r["reutilizada"]:

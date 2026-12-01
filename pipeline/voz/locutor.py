@@ -28,6 +28,8 @@ from pathlib import Path
 
 from pipeline.voz import calidad
 from pipeline.voz.alertas import avisar
+from pipeline import checkpoints, cuota
+from pipeline.cuota import PausaCuota
 from pipeline.voz.openspeaker import ClienteOpenSpeaker, ErrorOpenSpeaker
 from pipeline.voz.texto import contar_palabras_habladas, dividir_en_trozos, limpiar_texto
 from pipeline.canales import CanalInvalido, cargar_canal
@@ -192,19 +194,47 @@ def _transcripcion_de_tarea(cliente, tarea: dict) -> dict | None:
     return datos[0] if isinstance(datos, list) and datos else (datos if isinstance(datos, dict) else None)
 
 
+def _checkpoint_voz(carpeta: Path):
+    return checkpoints.Checkpoint(carpeta, "voz"), carpeta / "02_audio" / ".trozos"
+
+
+def _limpiar_checkpoint_voz(carpeta: Path) -> None:
+    cp, d = _checkpoint_voz(carpeta)
+    cp.limpiar()
+    if d.exists():
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def _un_intento(cliente, trozos: list[str], v: dict, dir_audio: Path, n: int) -> dict:
+    """Genera los trozos. Cada trozo terminado se guarda en 02_audio/.trozos/ (punto de control): si se corta
+    la conexión o la cuota a mitad, al relanzar NO se vuelven a pagar los trozos que ya estaban hechos."""
     partes, info_trozos, palabras_tiempos, textos_oidos = [], [], [], []
     desfase = 0.0
+    cp, dir_cp = _checkpoint_voz(dir_audio.parent)
     for i, trozo in enumerate(trozos, 1):
-        task_id = cliente.crear_tts(trozo, v["voice_id"], v["velocidad"], v["modelo"], v["transcripcion"])
-        tarea = cliente.esperar(task_id)
-        meta = tarea.get("metadata") or {}
-        if not meta.get("audio_url"):
-            raise ErrorOpenSpeaker(f"La tarea {task_id} ha terminado sin audio_url")
+        clave = checkpoints.huella(i, trozo, v["voice_id"], v["modelo"], v["velocidad"], v["transcripcion"])
+        guardado = cp.resultado(clave)
         parte = dir_audio / f".intento{n}_trozo{i:02d}.mp3"
-        cliente.descargar(meta["audio_url"], parte)
+        if guardado and (dir_cp / f"{clave}.mp3").exists():
+            shutil.copyfile(dir_cp / f"{clave}.mp3", parte)
+            task_id, tarea, tr = guardado["task_id"], guardado["tarea"], guardado.get("transcripcion")
+            meta = tarea.get("metadata") or {}
+            reutilizado = True
+        else:
+            task_id = cliente.crear_tts(trozo, v["voice_id"], v["velocidad"], v["modelo"], v["transcripcion"])
+            tarea = cliente.esperar(task_id)
+            meta = tarea.get("metadata") or {}
+            if not meta.get("audio_url"):
+                raise ErrorOpenSpeaker(f"La tarea {task_id} ha terminado sin audio_url")
+            cliente.descargar(meta["audio_url"], parte)
+            tr = _transcripcion_de_tarea(cliente, tarea) if v["transcripcion"] else None
+            dir_cp.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(parte, dir_cp / f"{clave}.mp3")
+            cp.guardar(clave, {"task_id": task_id, "transcripcion": tr,
+                               "tarea": {"credit_cost": tarea.get("credit_cost"),
+                                         "metadata": {k: meta.get(k) for k in ("transcript_credit_cost", "data")}}})
+            reutilizado = False
         dur = calidad.duracion_audio(parte)
-        tr = _transcripcion_de_tarea(cliente, tarea) if v["transcripcion"] else None
         if tr:
             textos_oidos.append(tr.get("text", ""))
             for w in tr.get("words") or []:
@@ -214,7 +244,8 @@ def _un_intento(cliente, trozos: list[str], v: dict, dir_audio: Path, n: int) ->
         info_trozos.append({"task_id": task_id, "caracteres": len(trozo), "texto": trozo, "duracion": round(dur, 2),
                             "creditos": tarea.get("credit_cost"),
                             "creditos_transcripcion": meta.get("transcript_credit_cost"),
-                            "modelo_real": (meta.get("data") or {}).get("model_id")})
+                            "modelo_real": (meta.get("data") or {}).get("model_id"),
+                            **({"reutilizado_checkpoint": True} if reutilizado else {})})
         partes.append(parte)
         desfase += dur
     audio = dir_audio / f".intento{n}.mp3"
@@ -284,12 +315,20 @@ def generar_locucion(carpeta: str | Path, cliente=None, confirmado: bool = False
             registro.update({"ok": qc["ok"], "fallos": qc["fallos"], "medidas": qc["medidas"],
                              "trozos": [{k: t[k] for k in t if k != "texto"} for t in r["trozos"]]})
         except (ErrorOpenSpeaker, RuntimeError) as e:
+            tipo = cuota.detectar(str(e))
+            if tipo:  # corte de cuota o de conexión: se pausa; los trozos hechos quedan guardados
+                raise PausaCuota(f"OpenSpeaker (ai33): {e}", "ai33", cuota.reanudar_de_texto(str(e)), tipo) from e
             r = None
             registro.update({"ok": False, "fallos": [f"Error al generar: {e}"]})
         despues = _creditos()
         registro["creditos_despues"] = despues
         registro["creditos_gastados"] = (antes - despues) if (antes is not None and despues is not None) else None
+        if r:
+            registro["creditos_reutilizados_checkpoint"] = sum(
+                (t.get("creditos") or 0) + (t.get("creditos_transcripcion") or 0)
+                for t in r["trozos"] if t.get("reutilizado_checkpoint"))
         intentos.append(registro)
+        _limpiar_checkpoint_voz(carpeta)  # intento evaluado: el siguiente (si lo hay) se genera de nuevo
         if registro["ok"]:
             r["audio"].replace(dir_audio / "locucion.mp3")
             buena = r

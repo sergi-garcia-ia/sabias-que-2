@@ -9,6 +9,9 @@
 - El estado de la cola de cada vídeo se guarda en estado.json, clave «panel». Solo se escribe cuando no hay un
   comando del pipeline corriendo para ese vídeo (antes y después de cada paso), así no se pisan escrituras.
 - Al arrancar el panel, un vídeo que había quedado «en_curso» pasa a «interrumpido» (se puede relanzar).
+- Si un paso se corta por cuota (Claude, ChatGPT, ai33) o conexión, el vídeo queda «pausado_cuota» con la hora
+  de reanudar y el panel lo relanza solo a esa hora (sigue desde el punto de control, sin rehacer nada).
+- «programado»: vídeo creado con «Esperar»; se lanza solo a la hora elegida (o cuando Sergi pulse Lanzar).
 """
 import json
 import os
@@ -21,6 +24,8 @@ from pathlib import Path
 
 import pipeline.config  # noqa: F401  (carga .env para PANEL_MAX_PARALELO)
 import pipeline.video as video
+from pipeline import cuota
+from pipeline.proceso import ReglaRota, anotar_fallo, preparar_fase
 
 # (clave, pasos de estado.json que deja hechos, ¿de pago?)  — montaje aún no existe en el pipeline.
 PASOS = (
@@ -34,7 +39,8 @@ PASOS_PENDIENTES_SIN_HERRAMIENTA = ("montaje",)
 EN_COLA, EN_CURSO, ESPERANDO, ERROR, INTERRUMPIDO, COMPLETADO = (
     "en_cola", "en_curso", "esperando_aprobacion", "error", "interrumpido", "completado")
 ESPERANDO_IMAGENES = "esperando_imagenes"
-RELANZABLES = {None, ERROR, INTERRUMPIDO, ESPERANDO, COMPLETADO, ESPERANDO_IMAGENES}
+PAUSADO_CUOTA, PROGRAMADO = "pausado_cuota", "programado"
+RELANZABLES = {None, ERROR, INTERRUMPIDO, ESPERANDO, COMPLETADO, ESPERANDO_IMAGENES, PAUSADO_CUOTA, PROGRAMADO}
 MAX_PARALELO_TOPE = 8
 TIEMPO_MAX_PASO_S = 3 * 3600
 
@@ -69,7 +75,12 @@ def guardar_max_paralelo(n) -> int:
     n = _acotar(n)
     archivo = _archivo_config()
     archivo.parent.mkdir(parents=True, exist_ok=True)
-    archivo.write_text(json.dumps({"max_paralelo": n}) + "\n", encoding="utf-8")
+    try:
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        datos = {}
+    datos["max_paralelo"] = n  # se conservan las demás claves (agentes_max_paralelo…)
+    archivo.write_text(json.dumps(datos) + "\n", encoding="utf-8")
     return n
 
 
@@ -141,10 +152,20 @@ def ejecutar_paso_real(paso: str, carpeta: Path, estado: dict, aprobado: bool) -
         pass
     if r.returncode == 0:
         return True, ""
+    pausa = cuota.leer_linea((r.stderr or "") + "\n" + (r.stdout or ""))
+    if r.returncode == cuota.CODIGO_PAUSA or pausa:
+        return False, f"{paso}: {(pausa or {}).get('motivo') or 'límite de uso'}"[:500], pausa or {"proveedor": "?"}
     lineas = [l.strip() for l in (r.stderr or r.stdout).splitlines() if l.strip()]
     errores = [l for l in lineas if l.startswith(("ERROR", "PARADO"))]
     motivo = " | ".join((errores or lineas)[-3:]) or f"terminó con código {r.returncode}"
     return False, f"{paso}: {motivo[:500]}"
+
+
+def texto_pausa(paso: str, pausa: dict, reanudar_en: float) -> str:
+    hora = datetime.fromtimestamp(reanudar_en).strftime("%d/%m %H:%M")
+    sabida = "" if pausa.get("reanudar_en") else " (hora no conocida: se reintenta entonces)"
+    return (f"Pausado por cuota ({pausa.get('proveedor', '?')}) en «{paso}». Se reanuda solo hacia las {hora}"
+            f"{sabida}, desde donde se quedó. {pausa.get('motivo', '')}")[:600]
 
 
 # --- La cola ---------------------------------------------------------------------------------------
@@ -206,7 +227,7 @@ class ColaTrabajos:
             if actual.get("estado") not in RELANZABLES and actual.get("estado") != EN_COLA:
                 raise ValueError(f"No se puede lanzar en estado «{actual.get('estado')}»")
             aprobado = bool(actual.get("aprobado_pago")) if aprobar_pago is None else bool(aprobar_pago)
-            _guardar_panel(carpeta, estado=EN_COLA, paso=None, motivo=None, aprobado_pago=aprobado)
+            _guardar_panel(carpeta, estado=EN_COLA, paso=None, motivo=None, aprobado_pago=aprobado, reanudar_en=None)
             self._pendientes.append(carpeta)
         self._despachar()
 
@@ -220,6 +241,47 @@ class ColaTrabajos:
         with self._lock:
             return {"max_paralelo": self.max_paralelo, "en_marcha": len(self._corriendo),
                     "en_espera": len(self._pendientes), "pausada": len(self.pausada)}
+
+    def programar(self, carpeta: Path, cuando: float | None = None, motivo: str = "") -> None:
+        """«Esperar»: el vídeo no se lanza ahora. Con hora, se lanza solo entonces; sin hora, al pulsar Lanzar."""
+        carpeta = Path(carpeta).resolve()
+        with self._lock:
+            if self.ocupado(carpeta):
+                raise ValueError("Ese vídeo ya está en la cola o en marcha")
+            _guardar_panel(carpeta, estado=PROGRAMADO, paso=None, reanudar_en=cuando,
+                           motivo=motivo or ("En espera: se lanzará solo el "
+                                             + datetime.fromtimestamp(cuando).strftime("%d/%m a las %H:%M")
+                                             if cuando else "En espera: pulsa Lanzar cuando quieras."))
+
+    def revisar_programados(self, ahora: float | None = None) -> list[Path]:
+        """Relanza los vídeos «pausado_cuota» o «programado» cuya hora ya ha llegado. Lo llama un reloj cada minuto."""
+        ahora = ahora or datetime.now().timestamp()
+        lanzados = []
+        for archivo in sorted(Path(video.CARPETA_SALIDA).glob("*/*/estado.json")):
+            carpeta = archivo.parent.resolve()
+            try:
+                p = info_panel(carpeta)
+            except (OSError, ValueError):
+                continue
+            if p.get("estado") in (PAUSADO_CUOTA, PROGRAMADO) and p.get("reanudar_en") and p["reanudar_en"] <= ahora:
+                try:
+                    self.lanzar(carpeta)
+                    lanzados.append(carpeta)
+                except ValueError:
+                    pass
+        return lanzados
+
+    def iniciar_reloj(self, intervalo_s: float = 60) -> threading.Thread:
+        def bucle():
+            while True:
+                try:
+                    self.revisar_programados()
+                except Exception as e:  # noqa: BLE001
+                    print(f"[panel] reloj: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+                threading.Event().wait(intervalo_s)
+        h = threading.Thread(target=bucle, daemon=True, name="reloj-cola")
+        h.start()
+        return h
 
     def reanudar(self) -> None:
         """Tras revisar los gastos raros: vuelve a intentar empezar lo que espera."""
@@ -264,6 +326,11 @@ class ColaTrabajos:
                 _guardar_panel(carpeta, estado=ERROR, motivo=f"fallo inesperado del panel: {e}")
             except Exception:  # noqa: BLE001
                 pass
+            try:
+                anotar_fallo(info_panel(carpeta).get("paso") or "otro", carpeta,
+                             f"fallo inesperado del panel: {type(e).__name__}: {e}", origen="excepcion")
+            except Exception:  # noqa: BLE001
+                pass
         finally:
             with self._lock:
                 self._corriendo.pop(carpeta, None)
@@ -279,8 +346,21 @@ class ColaTrabajos:
                 _guardar_panel(carpeta, estado=ESPERANDO, paso=clave,
                                motivo=f"«{clave}» cuesta dinero: aprueba los pasos de pago para seguir.")
                 return
+            try:
+                preparar_fase(clave, carpeta, confirmado=bool(aprobado) if clave == "voz" else False)
+            except ReglaRota as ex:
+                anotar_fallo(clave, carpeta, str(ex), origen="regla", causa=str(ex))
+                _guardar_panel(carpeta, estado=ERROR, paso=clave, motivo=str(ex)[:500])
+                return
             _guardar_panel(carpeta, estado=EN_CURSO, paso=clave, motivo=None)
-            ok, motivo = self.ejecutar(clave, carpeta, estado, aprobado)
+            r = self.ejecutar(clave, carpeta, estado, aprobado)
+            ok, motivo = r[0], r[1]
+            pausa = r[2] if len(r) > 2 else None
+            if pausa is not None:  # cuota o conexión: no es un error; se reanuda solo
+                reanudar = pausa.get("reanudar_en") or cuota.reintento_por_defecto()
+                _guardar_panel(carpeta, estado=PAUSADO_CUOTA, paso=clave, reanudar_en=reanudar,
+                               motivo=texto_pausa(clave, {**pausa, "motivo": pausa.get("motivo") or motivo}, reanudar))
+                return
             pendientes = video.leer_estado(carpeta).get("pendiente_importar")
             if ok and pendientes and clave == "publicacion":
                 _guardar_panel(carpeta, estado=ESPERANDO_IMAGENES, paso=clave,
@@ -289,6 +369,10 @@ class ColaTrabajos:
             if ok and not paso_hecho(video.leer_estado(carpeta), hechos):
                 ok, motivo = False, f"{clave}: el comando terminó pero el paso no quedó marcado como hecho"
             if not ok:
+                try:
+                    anotar_fallo(clave, carpeta, motivo or f"{clave}: falló", origen="automatico")
+                except Exception:  # noqa: BLE001 - registrar no debe impedir marcar el error
+                    pass
                 _guardar_panel(carpeta, estado=ERROR, paso=clave, motivo=motivo or f"{clave}: falló")
                 return
         _guardar_panel(carpeta, estado=COMPLETADO, paso=None,

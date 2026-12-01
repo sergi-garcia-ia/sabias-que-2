@@ -36,14 +36,20 @@ Los archivos que empiezan por `_` se ignoran: `_plantilla.yaml` es la plantilla 
 | `reglas.formato_miniatura` | no (16:9) | `16:9` o `9:16` |
 | `reglas.etiquetas_fijas` | no ([]) | Etiquetas que se añaden siempre |
 | `reglas.extra` | no ({}) | Cualquier otra regla propia del canal |
+| `url_youtube` | no | URL pública del canal; se guarda en los metadatos del vídeo |
+| `marca_agua` | no (activa, 30 s, 30 %) | Marca de agua quemada: `activa`, `texto`, `intervalo_s`, `opacidad` (ver `docs/MARCA_AGUA.md`) |
 
 Si falta un campo obligatorio, o el estilo no está registrado, `pipeline/canales.py`
 lo dice con un mensaje claro en lugar de fallar más tarde.
 
 ## Canales actuales
 
-- `prueba`: canal de pruebas (historias históricas curiosas). El id de voz es un
-  marcador (`PENDIENTE_ID_VOZ_OPENSPEAKER`) hasta tener la voz real.
+- `prueba`: canal de pruebas (historias históricas curiosas). El id de voz es
+  provisional (Alejandro) hasta que Sergi elija.
+- `stickman`: «Todo lo cuenta Stickman» (handle elegido `@sabiasque_stickman`).
+  Estilo stickman, vídeos de 8–12 min, subtítulos quemados y música según el tema.
+  El canal de YouTube aún no está creado: `url_youtube` va comentada (URL prevista
+  `https://www.youtube.com/@sabiasque_stickman`).
 
 ## Desde el código
 

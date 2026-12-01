@@ -1,0 +1,139 @@
+{
+  "reglas": [
+    {
+      "id": "R-01",
+      "titulo": "No superar el 60 % de las ventanas de uso de Claude y ChatGPT",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Nunca se pasa del 60 % de una ventana de uso de Claude ni de ChatGPT. Si la última lectura ya está en el tope y la ventana no se ha reiniciado, no se llama a esos proveedores.",
+      "como_se_exige": "pipeline/reglas.py → ventana_uso, antes de las fases que usan Claude o ChatGPT. Lee salida/.uso_claude.json (y .uso_chatgpt.json si existe) y se niega a seguir. Claude Code ya tenía la misma guarda en claude.comprobar_ventana (CLAUDE_USO_MAX=0.60). La ventana de ChatGPT no se puede medir desde aquí salvo que exista esa lectura.",
+      "comprobador": "ventana_uso",
+      "activa": true,
+      "fases": [
+        "guion",
+        "verificacion",
+        "ficha",
+        "miniatura",
+        "publicacion"
+      ]
+    },
+    {
+      "id": "R-02",
+      "titulo": "Claude y ChatGPT se usan con la suscripción, no con la API de pago",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Claude se llama por Claude Code con la suscripción de Sergi (CLAUDE_BACKEND=cli). ChatGPT se usa por Codex con la suscripción. No se cobra por la API de Anthropic ni de OpenAI. ANTHROPIC_API_KEY se quita del entorno de Claude Code.",
+      "como_se_exige": "pipeline/reglas.py → suscripcion_no_api. Si CLAUDE_BACKEND=api (o se pide explícitamente la API de OpenAI), la fase no arranca. Además claude._entorno_cli() elimina ANTHROPIC_API_KEY.",
+      "comprobador": "suscripcion_no_api",
+      "activa": true,
+      "fases": [
+        "guion",
+        "verificacion",
+        "ficha",
+        "miniatura",
+        "publicacion"
+      ]
+    },
+    {
+      "id": "R-03",
+      "titulo": "Gastar créditos de ai33 requiere el OK de Sergi",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "No se gastan créditos de ai33 (OpenSpeaker) sin el OK explícito de Sergi: --confirmar en la terminal o «Aprobar pago» en el panel.",
+      "como_se_exige": "pipeline/reglas.py → ok_ai33, en la fase de voz si el contexto dice que se va a gastar sin confirmado=True. El locutor ya se niega a generar sin confirmado.",
+      "comprobador": "ok_ai33",
+      "activa": true,
+      "fases": [
+        "voz",
+        "audio"
+      ]
+    },
+    {
+      "id": "R-04",
+      "titulo": "Reutilizar activos de la biblioteca antes de crear otros nuevos (stickman)",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Antes de crear un escenario, personaje, objeto o diagrama nuevo del estilo stickman, se busca en la biblioteca de vídeos anteriores. Solo se dibuja desde cero lo que de verdad no existe.",
+      "como_se_exige": "pipeline/reglas.py → biblioteca_stickman. Si el contexto pide crear_activos sin revisado_biblioteca, o si el vídeo tiene un consulta_biblioteca.json que dice que no se consultó, la fase no sigue. El motor stickman deja ese informe en 03_montaje/ cuando lo genera.",
+      "comprobador": "biblioteca_stickman",
+      "activa": true,
+      "fases": [
+        "montaje",
+        "video",
+        "publicacion"
+      ]
+    },
+    {
+      "id": "R-05",
+      "titulo": "Los cambios para abaratar el motor se adoptan solo tras una A/B aprobada",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Ningún cambio pensado para abaratar el motor (modelo más barato, menos agentes, etc.) se adopta para los vídeos futuros sin una prueba A/B del mismo fragmento, con las dos hojas de contacto, y el OK de Sergi.",
+      "como_se_exige": "pipeline/reglas.py → ab_aprobada. Si se intenta aplicar un perfil o cambio (STICKMAN_PERFIL, aplicar_ahorro) que no está en salida/.ab_aprobados.json, se niega. El método actual sigue por defecto.",
+      "comprobador": "ab_aprobada",
+      "activa": true,
+      "fases": [
+        "montaje",
+        "video",
+        "publicacion"
+      ]
+    },
+    {
+      "id": "R-06",
+      "titulo": "Nunca rehacer desde cero tras un corte: reanudar desde el punto de control",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Si un paso se corta (conexión, cuota, apagón), al relanzar se sigue desde el punto de control. No se empieza el paso desde cero ni se vuelve a pagar lo ya hecho.",
+      "como_se_exige": "pipeline/reglas.py → reanudar_checkpoint. Si el contexto trae forzar o desde_cero y el vídeo tiene unidades guardadas en .checkpoints, se niega. El panel relanza desde el primer paso sin terminar; checkpoints.py reanuda dentro del paso.",
+      "comprobador": "reanudar_checkpoint",
+      "activa": true,
+      "fases": null
+    },
+    {
+      "id": "R-07",
+      "titulo": "Respetar el máximo de agentes en paralelo",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "No se lanza un agente (Claude, Codex, navegador…) por encima del máximo global configurado en el panel o en AGENTES_MAX_PARALELO.",
+      "como_se_exige": "pipeline/reglas.py → max_agentes: si ya hay más ocupados que el máximo, no se sigue. El propio pipeline/agentes.py espera un hueco y no deja pasar de ese tope.",
+      "comprobador": "max_agentes",
+      "activa": true,
+      "fases": null
+    },
+    {
+      "id": "R-08",
+      "titulo": "Los secretos solo viven en .env y nunca se imprimen",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Las claves (API, tokens, contraseñas) viven solo en el .env de la raíz, que no se sube. Nunca se imprimen, no se copian a la carpeta del vídeo ni se guardan en logs o incidencias.",
+      "como_se_exige": "pipeline/reglas.py → secretos: .gitignore tiene que ignorar .env; no puede haber .env ni auth.json en la carpeta del vídeo; un log que se revise no puede traer tokens. Las incidencias redactan las claves del extracto del log.",
+      "comprobador": "secretos",
+      "activa": true,
+      "fases": null
+    },
+    {
+      "id": "R-09",
+      "titulo": "Las anomalías de gasto sin revisar bloquean los vídeos nuevos",
+      "fecha": "2026-12-01",
+      "origen": "semilla",
+      "regla": "Si hay gastos que no encajan con lo normal y Sergi no los ha revisado, no se empieza ningún vídeo nuevo. Los que ya están en marcha siguen.",
+      "como_se_exige": "pipeline/reglas.py → anomalias_gasto, al empezar un guion (vídeo nuevo). La cola del panel ya se pausa igual (gastos.sin_revisar) hasta pulsar «Los he revisado».",
+      "comprobador": "anomalias_gasto",
+      "activa": true,
+      "fases": [
+        "guion"
+      ]
+    },
+    {
+      "id": "R-10",
+      "titulo": "Antes de aplicar un cambio, analizar el impacto y, si hay riesgo, probarlo aislado",
+      "fecha": "2026-12-01",
+      "origen": "petición de Sergi",
+      "regla": "Antes de aplicar cualquier mejora o cambio, se dice si afecta a otros canales o estilos que ya funcionan y si hay riesgo de romper algo. Si lo hay, primero se hace una prueba aislada (rama, flag o vídeo de prueba) y solo después se aplica de forma general.",
+      "como_se_exige": "Plantilla docs/cambios/IMPACTO.md. pipeline/reglas.py → impacto_cambio: no bloquea un vídeo en producción; solo cuando se declara que se aplica un cambio (aplicar_cambio, cambio_general o una lista de archivos compartidos). python -m pipeline.reglas --impacto valida la nota. Si hay riesgo y la prueba aislada está pendiente, no se aplica.",
+      "comprobador": "impacto_cambio",
+      "activa": true,
+      "fases": null
+    }
+  ]
+}

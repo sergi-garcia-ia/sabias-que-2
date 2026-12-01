@@ -27,6 +27,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
+from pipeline import fragmentos
 from pipeline.guion import claude
 from pipeline.guion.claude import ErrorGuion
 from pipeline.guion.generador import _plantilla, _rellenar
@@ -213,6 +214,17 @@ def _estilo_visual(estilo: str | None) -> str:
     return ESTILOS_VISUALES.get(estilo, ESTILOS_VISUALES["realista"])
 
 
+MAX_CAR_GUION = 7000  # ~10 min de guion caben casi enteros; más largo -> extracto repartido
+
+
+def _entero_env(nombre: str, defecto: int) -> int:
+    try:
+        v = int(os.getenv(nombre) or defecto)
+    except ValueError:
+        return defecto
+    return v if v > 0 else defecto
+
+
 def construir_prompt(e: dict) -> tuple[str, str]:
     canal, reglas, v = e["canal"], e["canal"].get("reglas") or {}, e["verificacion"]
     prohibidas = reglas.get("palabras_prohibidas") or []
@@ -225,7 +237,9 @@ def construir_prompt(e: dict) -> tuple[str, str]:
         "etiquetas_fijas": ", ".join(reglas.get("etiquetas_fijas") or []) or "(ninguna)",
         "formato": reglas.get("formato_miniatura") or "16:9",
         "estilo_visual": _estilo_visual(canal.get("estilo")),
-        "resumen_verificacion": v.get("resumen") or "(sin verificación)", "guion": e["guion"],
+        "resumen_verificacion": fragmentos.recortar(v.get("resumen") or "(sin verificación)", 1500),
+        # Solo lo necesario: si el guion es largo, párrafos repartidos (inicio, final y del medio) hasta el tope.
+        "guion": fragmentos.extracto(e["guion"], _entero_env("FICHA_MAX_CARACTERES_GUION", MAX_CAR_GUION)),
     }
     return _rellenar(_plantilla(PROMPT_SISTEMA), valores), _rellenar(_plantilla(PROMPT_USUARIO), valores)
 
@@ -256,8 +270,9 @@ def obtener_textos_claude(carpeta: Path, e: dict, forzar: bool = False, modelo: 
     (d / "prompt_ficha.md").write_text(f"# Prompt de la ficha enviado a Claude\n\nVersión: {version_prompt()}\n\n"
                                        f"## Sistema\n\n{sistema}\n\n## Usuario\n\n{usuario}\n", encoding="utf-8")
     llamar = llamar or claude.llamar_cli
-    datos, info, _crudo = llamar(sistema, usuario, modelo=modelo, esfuerzo=os.getenv("CLAUDE_FICHA_EFFORT") or None,
-                                 esquema=ESQUEMA, herramientas="", timeout=TIMEOUT_S)
+    with fragmentos.con_registro(carpeta, "ficha"):
+        datos, info, _crudo = llamar(sistema, usuario, modelo=modelo, esfuerzo=os.getenv("CLAUDE_FICHA_EFFORT") or None,
+                                     esquema=ESQUEMA, herramientas="", timeout=TIMEOUT_S)
     if not isinstance(datos, dict) or not all(k in datos for k in ESQUEMA["required"]):
         raise ErrorGuion("Claude no ha devuelto todos los campos de la ficha")
     if (d / "ficha_claude.json").exists():

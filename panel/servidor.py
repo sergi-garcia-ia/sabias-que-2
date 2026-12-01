@@ -7,7 +7,8 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
-from panel import cola, trabajos
+from panel import cola, incidencias_ui, trabajos
+from pipeline import agentes
 
 HOST = "127.0.0.1"
 PUERTO = 8765
@@ -26,6 +27,8 @@ ESTADOS_COLA = {
     trabajos.INTERRUMPIDO: ("espera", "Interrumpido"),
     trabajos.COMPLETADO: ("hecho", "Completado"),
     trabajos.ESPERANDO_IMAGENES: ("espera", "Esperando imágenes (importar)"),
+    trabajos.PAUSADO_CUOTA: ("espera", "Pausado por cuota"),
+    trabajos.PROGRAMADO: ("espera", "En espera (no lanzado)"),
 }
 
 CSS = """
@@ -81,7 +84,8 @@ def _celda_cola(v: dict) -> str:
     claves_cola = {clave for clave, _, _ in trabajos.PASOS}
     falta_algo = any(et["estado"] != "hecho" for et in v["etapas"] if et["clave"] in claves_cola)
     if not ocupado and not v["error"] and falta_algo and est in trabajos.RELANZABLES | {trabajos.EN_COLA}:
-        nombre = {None: "Lanzar", trabajos.ERROR: "Reintentar"}.get(est, "Relanzar")
+        nombre = {None: "Lanzar", trabajos.ERROR: "Reintentar", trabajos.PAUSADO_CUOTA: "Reanudar ya",
+                  trabajos.PROGRAMADO: "Lanzar ahora"}.get(est, "Relanzar")
         partes.append("<br>" + _boton(vid, "lanzar", nombre))
         if not info.get("aprobado_pago"):
             partes.append(_boton(vid, "aprobar", "Aprobar pago y lanzar"))
@@ -91,7 +95,7 @@ def _celda_cola(v: dict) -> str:
 def filas_cola() -> str:
     vids = cola.videos()
     if not vids:
-        return '<tr><td colspan="7" class="tenue">Todavía no hay vídeos.</td></tr>'
+        return f'<tr><td colspan="7" class="tenue">Todavía no hay vídeos.<br>{texto_agentes()}</td></tr>'
     filas = []
     for v in vids:
         actual = cola.NOMBRES.get(v["actual"], v["actual"])
@@ -106,9 +110,64 @@ def filas_cola() -> str:
     if resumen:
         pausa = (' · <b class="error chip">EN PAUSA: hay gastos raros sin revisar (arriba)</b>'
                  if resumen.get("pausada") else "")
-        filas.append(f'<tr><td colspan="7" class="tenue">En marcha: {resumen["en_marcha"]} de '
-                     f'{resumen["max_paralelo"]} como máximo · esperando turno: {resumen["en_espera"]}{pausa}</td></tr>')
+        filas.append(f'<tr><td colspan="7" class="tenue">Vídeos en marcha: {resumen["en_marcha"]} de '
+                     f'{resumen["max_paralelo"]} como máximo · esperando turno: {resumen["en_espera"]}{pausa}'
+                     f'<br>{texto_agentes()}</td></tr>')
     return "\n".join(filas)
+
+
+def texto_agentes() -> str:
+    """«Agentes trabajando: 1 de 2 (claude: guion…)», entre TODOS los procesos (panel y terminal)."""
+    from pipeline import agentes
+    try:
+        est = agentes.estado()
+    except Exception as ex:  # noqa: BLE001
+        return f"Agentes: no se pudo leer ({e(str(ex))})"
+    detalle = ", ".join(f"{o.get('tipo', '?')}: {o.get('detalle', '')[:40]}" for o in est["ocupados"])
+    return (f"Agentes trabajando (Claude, Codex, navegador…): <b>{len(est['ocupados'])} de {est['maximo']}</b> como máximo"
+            + (f" · {e(detalle)}" if detalle else ""))
+
+
+def _hora(epoch) -> str:
+    from datetime import datetime
+    return datetime.fromtimestamp(epoch).strftime("%Y-%m-%dT%H:%M") if epoch else ""
+
+
+def pagina_estimacion(campos: dict) -> str:
+    """Paso intermedio al crear vídeos: enseña la estimación y pide «Lanzar ahora» o «Esperar»."""
+    from pipeline import estimar
+    titulos = [t.strip() for t in campos.get("titulo", "").splitlines() if t.strip()][:20]
+    if not titulos:
+        raise ValueError("Escribe al menos un título")
+    try:
+        minutos = float(campos["minutos"].replace(",", ".")) if campos.get("minutos") else None
+    except ValueError:
+        raise ValueError("Minutos no válidos")
+    est = estimar.estimar(campos.get("canal", ""), minutos)
+    n = len(titulos)
+    t = est["claude_total"]
+    ocultos = "".join(f'<input type="hidden" name="{k}" value="{e(campos.get(k, ""))}">'
+                      for k in ("canal", "titulo", "minutos", "aprobar"))
+    reinicio = (est.get("ventana_actual") or {}).get("reinicio")
+    recomendado = est["recomendacion"] == "lanzar"
+    total = (f"<p><b>{n} vídeo(s)</b> · Claude ~{t['ventana_5h'] * n:.0%} de la ventana de 5 h en total"
+             f" · ai33 ~{estimar._miles(est['pago_total']['creditos_ai33'] * n)} créditos"
+             + (f" · {est['pago_total']['eur'] * n:.2f} €" if est["pago_total"]["eur"] is not None else "") + "</p>"
+             if n > 1 else "")
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Estimación antes de lanzar</title>
+<style>{CSS}</style></head><body><p><a href="/">← Volver al panel (no crea nada)</a></p>
+<h1>Estimación antes de lanzar</h1>
+<p>{e(", ".join(titulos))}</p>{total}
+<pre style="white-space:pre-wrap;background:#f7f7f7;padding:1rem">{e(estimar.texto(est))}</pre>
+<div class="aviso {'ok' if recomendado else 'espera'}"><b>{'Recomendado: lanzar ahora.' if recomendado else 'Recomendado: esperar.'}</b> {e(est['motivo'])}</div>
+<form method="post" action="/nuevo">{ocultos}<input type="hidden" name="modo" value="lanzar">
+<button type="submit">▶ Lanzar ahora</button></form>
+<form method="post" action="/nuevo" style="margin-top:1rem">{ocultos}<input type="hidden" name="modo" value="esperar">
+<label>Lanzar solo a esta hora (vacío = cuando yo lo lance)<input type="datetime-local" name="cuando" value="{_hora(reinicio)}"></label>
+<button type="submit">⏸ Esperar</button></form>
+<p class="tenue">Ninguna opción gasta nada todavía. «Esperar» crea el vídeo en estado «En espera»: se lanza solo a la hora
+elegida (o al pulsar «Lanzar ahora» en la cola). Si lanzas con la ventana por encima del máximo, el vídeo se pausa
+por cuota y sigue solo cuando se reinicie.</p></body></html>"""
 
 
 def seccion_gastos() -> str:
@@ -159,23 +218,29 @@ def pagina(mensaje: str = "", ok: bool = True) -> str:
 <title>Panel de producción</title><style>{CSS}</style></head><body>
 <h1>Panel de producción</h1>{aviso}
 {seccion_gastos()}
+{incidencias_ui.seccion()}
 <h2>Canales</h2>
 <table><tr><th>Id</th><th>Nombre</th><th>Idioma</th><th>Nicho</th><th>Estilo</th><th>Duración</th><th>Vídeos</th></tr>
 {filas_canales}</table>
 <h2>Vídeo nuevo</h2>
-<form method="post" action="/nuevo">
+<form method="post" action="/estimar">
 <label>Canal<select name="canal" required>{opciones}</select></label>
 <label>Título o idea (uno por línea para crear varios)<textarea name="titulo" rows="3" cols="50" required></textarea></label>
 <label>Minutos (opcional)<input name="minutos" size="5" inputmode="decimal"></label>
-<label><span><input type="checkbox" name="lanzar" value="1" checked> Lanzar ya a la cola</span>
-<span><input type="checkbox" name="aprobar" value="1"> Aprobar pasos de pago (voz ai33…)</span></label>
-<button type="submit">Crear</button></form>
+<label><span><input type="checkbox" name="aprobar" value="1"> Aprobar pasos de pago (voz ai33…)</span></label>
+<button type="submit">Ver estimación…</button></form>
+<p class="tenue">Antes de crear nada verás cuánta cuota gastará (Claude, ChatGPT, imágenes, créditos de ai33) y
+eliges «Lanzar ahora» o «Esperar».</p>
 <p class="tenue">Sin «aprobar pasos de pago», el vídeo hace guion y verificación y se para en «esperando aprobación»
 antes de la voz. Lo ya hecho nunca se repite: al reintentar o relanzar sigue desde el primer paso sin terminar.</p>
 <h2>Ajustes de la cola</h2>
 <form method="post" action="/ajustes"><label>Máximo de vídeos en paralelo
 <input name="max_paralelo" type="number" min="1" max="{trabajos.MAX_PARALELO_TOPE}" value="{COLA.max_paralelo if COLA else trabajos.leer_max_paralelo()}"></label>
+<label>Máximo de agentes trabajando a la vez (Claude, Codex, navegador)
+<input name="agentes_max_paralelo" type="number" min="1" max="{agentes.TOPE}" value="{agentes.maximo()}"></label>
 <button type="submit">Guardar</button></form>
+<p class="tenue">Los agentes cuentan en todos los procesos a la vez (panel y terminal). Si están todos ocupados, el
+siguiente espera su turno sin gastar nada.</p>
 <h2>Cola de producción</h2>
 <table><thead><tr><th>Canal</th><th>Vídeo</th><th>Paso actual</th><th>Etapas</th><th>Cola</th><th>Coste</th><th>Comando manual</th></tr></thead>
 <tbody id="cola">{filas_cola()}</tbody></table>
@@ -262,6 +327,19 @@ class Manejador(BaseHTTPRequestHandler):
             datos = [{**{k: val for k, val in v.items() if k != "carpeta"}, "carpeta": str(v["carpeta"].name)}
                      for v in cola.videos()]
             return self._enviar(200, json.dumps(datos, ensure_ascii=False), "application/json; charset=utf-8")
+        if url.path == "/incidencias":
+            inc_id = (q.get("id") or [""])[0]
+            if not inc_id:
+                return self._redirigir("/")
+            try:
+                mensaje, ok = "", True
+                if "ok" in q:
+                    mensaje = e(q["ok"][0])
+                elif "error" in q:
+                    mensaje, ok = e(q["error"][0]), False
+                return self._enviar(200, incidencias_ui.pagina_detalle(inc_id, mensaje, ok))
+            except (ValueError, FileNotFoundError) as ex:
+                return self._enviar(404, e(str(ex)), "text/plain; charset=utf-8")
         self._enviar(404, "No encontrado", "text/plain; charset=utf-8")
 
     def _redirigir(self, destino: str):
@@ -290,10 +368,26 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._redirigir("/?ok=" + quote(f"{len(pendientes)} gasto(s) marcados como revisados; "
                                                        "la cola sigue."))
             if ruta == "/ajustes":
-                n = COLA.cambiar_max_paralelo(campos.get("max_paralelo")) if COLA else \
-                    trabajos.guardar_max_paralelo(campos.get("max_paralelo"))
-                return self._redirigir("/?ok=" + quote(f"Máximo en paralelo: {n}"))
+                partes = []
+                if campos.get("max_paralelo"):
+                    n = COLA.cambiar_max_paralelo(campos.get("max_paralelo")) if COLA else \
+                        trabajos.guardar_max_paralelo(campos.get("max_paralelo"))
+                    partes.append(f"Máximo de vídeos en paralelo: {n}")
+                if campos.get("agentes_max_paralelo"):
+                    partes.append(f"Máximo de agentes a la vez: {agentes.guardar_maximo(campos['agentes_max_paralelo'])}")
+                return self._redirigir("/?ok=" + quote(" · ".join(partes) or "Nada que cambiar"))
+            if ruta == "/estimar":
+                return self._enviar(200, pagina_estimacion(campos))
+            if ruta == "/incidencias":
+                return self._redirigir("/?ok=" + quote(incidencias_ui.informar(campos)))
+            if ruta == "/incidencias/actualizar":
+                inc_id, mensaje, _ok = incidencias_ui.actualizar(campos)
+                return self._redirigir("/incidencias?id=" + quote(inc_id) + "&ok=" + quote(mensaje))
         except Exception as ex:  # noqa: BLE001 - se enseña al usuario
+            if urlparse(self.path).path.startswith("/incidencias"):
+                inc_id = campos.get("id") or ""
+                destino = "/incidencias?id=" + quote(inc_id) + "&error=" if inc_id else "/?error="
+                return self._redirigir(destino + quote(str(ex)))
             return self._redirigir("/?error=" + quote(str(ex)))
         self._enviar(404, "No encontrado", "text/plain; charset=utf-8")
 
@@ -301,14 +395,27 @@ class Manejador(BaseHTTPRequestHandler):
         titulos = [t.strip() for t in campos.get("titulo", "").splitlines() if t.strip()]
         if not titulos:
             raise ValueError("Escribe al menos un título")
-        lanzar, aprobar = campos.get("lanzar") == "1", campos.get("aprobar") == "1"
+        modo = campos.get("modo") or ("lanzar" if campos.get("lanzar") == "1" else "esperar")
+        aprobar = campos.get("aprobar") == "1"
+        cuando = None
+        if modo == "esperar" and campos.get("cuando"):
+            from datetime import datetime
+            try:
+                cuando = datetime.strptime(campos["cuando"], "%Y-%m-%dT%H:%M").timestamp()
+            except ValueError:
+                raise ValueError("Hora no válida")
         creadas = []
         for t in titulos[:20]:
             carpeta = cola.crear_video(campos.get("canal", ""), t, campos.get("minutos"))
             creadas.append(cola._ruta(carpeta))
-            if lanzar and COLA:
+            if COLA and modo == "lanzar":
                 COLA.lanzar(carpeta, aprobar_pago=aprobar)
-        texto = f"{len(creadas)} vídeo(s) creado(s)" + (" y en la cola" if lanzar else "") + ": " + ", ".join(creadas)
+            elif COLA:
+                trabajos._guardar_panel(carpeta, aprobado_pago=aprobar)
+                COLA.programar(carpeta, cuando)
+        sufijo = {"lanzar": " y en la cola"}.get(modo, " en espera" + (f" hasta el {campos['cuando'].replace('T', ' ')}"
+                                                                       if cuando else " (lánzalos cuando quieras)"))
+        texto = f"{len(creadas)} vídeo(s) creado(s){sufijo}: " + ", ".join(creadas)
         return "/?ok=" + quote(texto)
 
     def _accion(self, campos: dict) -> str:

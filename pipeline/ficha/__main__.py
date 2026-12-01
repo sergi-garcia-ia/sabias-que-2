@@ -3,6 +3,7 @@ import argparse
 import sys
 
 from pipeline.ficha.generador import generar_ficha
+from pipeline import cuota
 from pipeline.guion.claude import ErrorGuion, LimiteClaude
 from pipeline.video import ruta_legible
 
@@ -35,9 +36,8 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     try:
         mostrar(generar_ficha(a.carpeta, forzar=a.forzar, modelo=a.modelo))
-    except LimiteClaude as e:
-        print(f"PARADO: {e}", file=sys.stderr)
-        return 2
+    except LimiteClaude as e:  # límite de uso: pausa (el panel lo reanuda solo cuando se reinicia)
+        return cuota.salir(e)
     except (ErrorGuion, ValueError, RuntimeError, FileNotFoundError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1

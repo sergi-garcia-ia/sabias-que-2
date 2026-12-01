@@ -3,6 +3,8 @@ import argparse
 import sys
 
 from pipeline.canales import CanalInvalido
+from pipeline import cuota
+from pipeline.proceso import ReglaRota, anotar_fallo, preparar_fase
 from pipeline.guion.claude import ErrorGuion, LimiteClaude
 from pipeline.guion.generador import generar_guion
 from pipeline.video import RAIZ
@@ -22,16 +24,19 @@ def main(argv=None) -> int:
     p.add_argument("--modelo", help="modelo de Claude (si no, CLAUDE_MODEL / ANTHROPIC_MODEL de .env)")
     a = p.parse_args(argv)
     try:
+        preparar_fase("guion", a.carpeta, backend=a.backend)
         print("Escribiendo el guion con Claude… (puede tardar unos minutos)", flush=True)
         r = generar_guion(a.canal, a.titulo, minutos=a.minutos, carpeta=a.carpeta,
                           modelo=a.modelo, backend=a.backend)
-    except LimiteClaude as e:
-        print(f"PARADO: {e}", file=sys.stderr)
-        return 2
+    except LimiteClaude as e:  # límite de uso: pausa (el panel lo reanuda solo cuando se reinicia)
+        return cuota.salir(e)
     except (CanalInvalido, ValueError, ErrorGuion, RuntimeError, FileNotFoundError) as e:
+        anotar_fallo("guion", a.carpeta, str(e), origen="regla" if isinstance(e, ReglaRota) else "automatico",
+                     causa=str(e) if isinstance(e, ReglaRota) else None)
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
     except Exception as e:  # errores de la API de Anthropic (clave, red, modelo...)
+        anotar_fallo("guion", a.carpeta, f"{type(e).__name__}: {e}", origen="excepcion")
         print(f"ERROR al llamar a Claude ({type(e).__name__}): {e}", file=sys.stderr)
         if "Authentication" in type(e).__name__:
             print("Revisa ANTHROPIC_API_KEY en tu archivo .env.", file=sys.stderr)

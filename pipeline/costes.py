@@ -5,7 +5,7 @@ Se guarda en la carpeta de cada vídeo:
     costes.md     (para leer, en español)
 
 Se recalcula a partir de lo que cada paso ya deja guardado (guion_meta.json, verificacion.json, locucion.json,
-ficha_meta.json, miniatura.json, variantes.json, subtitulos.json). video.marcar_paso() lo llama al terminar cada
+montaje_costes.json, ficha_meta.json, miniatura.json, variantes.json, subtitulos.json). video.marcar_paso() lo llama al terminar cada
 paso, así que siempre está al día. Como se recalcula entero (no se suma a lo anterior), relanzar un paso NO cuenta
 dos veces: cada fase se sobrescribe y los cambios quedan en «historial».
 
@@ -28,6 +28,7 @@ from pathlib import Path
 
 import pipeline.config  # noqa: F401  (carga .env)
 import pipeline.video as video
+from pipeline import fragmentos
 
 PAGO, SUSCRIPCION, REUTILIZADO, GRATIS = "pago", "incluido en suscripción", "reutilizado (0)", "gratis (local)"
 FASES = (
@@ -146,6 +147,11 @@ def _fase_voz(c: Path) -> list[dict]:
         if gastados is None:
             caracteres = sum(t.get("caracteres", 0) for t in it.get("trozos") or []) or m.get("caracteres", 0)
             gastados, estimado, nota = caracteres * CREDITOS_POR_CARACTER_AI33, True, "estimado por caracteres"
+        if it.get("creditos_reutilizados_checkpoint"):
+            lineas.append(_creditos_ai33(it["creditos_reutilizados_checkpoint"],
+                                         f"Locución, trozos pagados en una ejecución cortada (reutilizados)", False,
+                                         "pagados antes del corte; no se han vuelto a pagar",
+                                         it.get("inicio") or m.get("generado")))
         estado_it = "aceptado" if it.get("ok") else "rechazado por el control de calidad"
         lineas.append(_creditos_ai33(gastados, f"Locución, intento {it.get('intento', len(lineas) + 1)} ({estado_it})",
                                      estimado, nota, it.get("inicio") or m.get("generado")))
@@ -239,6 +245,32 @@ def _fase_miniatura_ficha(c: Path) -> list[dict]:
     return lineas + _fondo_principal(c) + _variantes(c)
 
 
+def _fase_montaje(c: Path) -> list[dict]:
+    """03_montaje/montaje_costes.json (lo escribe el estilo al montar; p. ej. estilos/stickman)."""
+    rutas = sorted(c.glob("0*_montaje/montaje_costes.json"))
+    m = _leer(rutas[0]) if rutas else None
+    if not m:
+        return []
+    fecha = m.get("generado")
+    estilo = m.get("estilo") or "estilo"
+    lineas = [_linea(f"Render del vídeo ({estilo})", "local (resvg + ffmpeg, música sintetizada)", "1 render", GRATIS,
+                     float(m.get("coste_eur") or 0.0), nota=m.get("nota", ""), fecha=fecha)]
+    if m.get("imagenes_chatgpt"):
+        uso = (m.get("uso_chatgpt_5h") or {})
+        ini, fin = (uso.get("inicio") or {}).get("cinco_horas"), (uso.get("fin") or {}).get("cinco_horas")
+        nota = f"ventana 5 h: {ini:.0f} % → {fin:.0f} %" if ini is not None and fin is not None else ""
+        lineas.append(_linea("Ilustraciones nuevas", SUSCRIPCION_PROVEEDORES["chatgpt"],
+                             f"{m['imagenes_chatgpt']} imágenes, {m.get('llamadas_chatgpt', 0)} llamadas", SUSCRIPCION,
+                             0.0, nota=nota, fecha=fecha))
+    if m.get("activos_reutilizados"):
+        lineas.append(_linea("Activos reutilizados de la biblioteca", "biblioteca del estilo",
+                             f"{m['activos_reutilizados']} activos", REUTILIZADO, 0.0, fecha=fecha))
+    if m.get("llamadas_claude_montaje"):
+        lineas.append(_linea("Plan de planos", "Claude Code (suscripción)", f"{m['llamadas_claude_montaje']} llamadas",
+                             SUSCRIPCION, 0.0, fecha=fecha))
+    return lineas
+
+
 def _fase_subtitulos(c: Path) -> list[dict]:
     m = _leer(c / "07_subtitulos" / "subtitulos.json")
     if not m:
@@ -248,7 +280,7 @@ def _fase_subtitulos(c: Path) -> list[dict]:
 
 
 CALCULOS = {"guion": _fase_guion, "verificacion": _fase_verificacion, "voz": _fase_voz,
-            "montaje": lambda c: [], "miniatura_ficha": _fase_miniatura_ficha, "subtitulos": _fase_subtitulos}
+            "montaje": _fase_montaje, "miniatura_ficha": _fase_miniatura_ficha, "subtitulos": _fase_subtitulos}
 
 
 # --- Cálculo, guardado y texto -------------------------------------------------------------------
@@ -274,6 +306,7 @@ def calcular(carpeta: Path) -> dict:
     tasa, configurada = usd_eur()
     return {"canal": est.get("canal"), "titulo": est.get("titulo"), "carpeta": carpeta.name,
             "fases": fases, "total": _resumir(todas),
+            "prompts": fragmentos.resumen_registro(carpeta),
             "precios": {"usd_eur": tasa, "usd_eur_configurado": configurada,
                         "eur_por_credito_ai33": eur_por_credito_ai33()}}
 
@@ -335,6 +368,12 @@ def texto(datos: dict) -> str:
                        + (" [estimado]" if l["estimado"] else "") + (f" — {detalle}" if detalle else ""))
         out.append("")
     out.append(f"**Total: {total_corto(datos)}**")
+    if datos.get("prompts"):
+        out.append("")
+        out.append("## Tamaño de lo enviado a los LLM (prompts)")
+        for paso, r in datos["prompts"].items():
+            out.append(f"- {paso}: {r['llamadas']} llamada(s), {r['caracteres']:,} caracteres (~{r['tokens_aprox']:,} tokens), "
+                       f"la mayor de {r['mayor']:,}".replace(",", "."))
     p = datos["precios"]
     out.append("")
     out.append(f"Precios usados: {p['usd_eur']} €/$" + ("" if p["usd_eur_configurado"] else " (aproximado; USD_EUR en .env)")

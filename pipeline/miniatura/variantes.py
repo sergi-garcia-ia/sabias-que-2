@@ -21,6 +21,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
+from pipeline import fragmentos
+from pipeline.cuota import PausaCuota
 from pipeline.miniatura import proveedores
 from pipeline.miniatura.componer import COLORES, VERSION_PLANTILLA, _fuente, componer
 from pipeline.miniatura.generador import _a_png, _canal, _entradas_fondo, _leer_json, aspecto_canal, elegir_proveedor
@@ -77,6 +79,9 @@ del hook), "color" de la palabra destacada y "prompt" (en inglés, imagen SIN te
 y el tercio izquierdo oscuro y vacío, sin gore explícito)."""
 
 
+MAX_CAR_GUION = 6000  # la miniatura solo necesita la historia a grandes rasgos
+
+
 def _contexto(carpeta: Path) -> tuple[str, str]:
     canal = _canal(leer_estado(carpeta))
     ficha = _leer_json(carpeta / "06_ficha" / "ficha_meta.json") or {}
@@ -84,7 +89,7 @@ def _contexto(carpeta: Path) -> tuple[str, str]:
     guion = carpeta / "01_guion" / "guion_verificado.md"
     usuario = (f"Título: {titulo.read_text(encoding='utf-8').strip() if titulo.exists() else ficha.get('titulo', '')}\n"
                f"Hook de la miniatura principal (no lo repitas): {ficha.get('hook_miniatura', '')}\n\nGuion verificado:\n"
-               + (guion.read_text(encoding="utf-8")[:6000] if guion.exists() else ""))
+               + (fragmentos.extracto(guion.read_text(encoding="utf-8"), MAX_CAR_GUION) if guion.exists() else ""))
     idioma = {"es": "español", "en": "inglés", "ca": "catalán"}.get(canal.get("idioma"), "español")
     return usuario, idioma
 
@@ -108,9 +113,16 @@ def preparar_lluvia(carpeta: Path, nombres: list[str], n: int, llamar=None) -> l
         if usados:
             usuario = "Estilos ya usados (no los repitas):\n- " + "\n- ".join(usados) + "\n\n" + usuario
         reparto = "\n".join(f"- {p}: {FORTALEZAS.get(p, 'cualquier estilo')}" for p in faltan)
-        datos, _info, _ = (llamar or claude.llamar_cli)(
-            SISTEMA_LLUVIA.format(total=n * len(faltan), n=n, reparto=reparto, idioma=idioma), usuario,
-            esfuerzo=os.getenv("CLAUDE_FICHA_EFFORT") or None, esquema=ESQUEMA_LLUVIA, herramientas="", timeout=600)
+        with fragmentos.con_registro(carpeta, "miniatura (lluvia de ideas)"):
+            datos, _info, _ = (llamar or claude.llamar_cli)(
+                SISTEMA_LLUVIA.format(total=n * len(faltan), n=n, reparto=reparto, idioma=idioma), usuario,
+                esfuerzo=os.getenv("CLAUDE_FICHA_EFFORT") or None, esquema=ESQUEMA_LLUVIA, herramientas="", timeout=600)
+        if isinstance(_info, dict):  # para la estimación de cuota (medias reales por llamada)
+            (carpeta / "05_miniatura").mkdir(parents=True, exist_ok=True)
+            (carpeta / "05_miniatura" / "lluvia_meta.json").write_text(json.dumps(
+                {"generado": datetime.now().astimezone().isoformat(timespec="seconds"),
+                 **{k: v for k, v in _info.items() if k != "traza"}}, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8")
         todos = (datos or {}).get("conceptos") or []
         if len(todos) < n * len(faltan):
             raise ErrorGuion(f"Claude ha propuesto {len(todos)} ideas de {n * len(faltan)}")
@@ -228,6 +240,9 @@ def generar_todas(carpeta: str | Path, n: int | None = None, nombres: list[str] 
             r = generar_variantes(carpeta, n, proveedor=p, confirmado=confirmado, forzar=forzar, llamar=llamar)
             salida[p] = {"ok": not any(v.get("error") for v in r["meta"]["variantes"]), "resultado": r,
                          "pendientes_importar": r["meta"]["pendientes_importar"]}
+        except PausaCuota as e:  # límite de uso: no es un error; lo hecho queda guardado y se sigue luego
+            salida[p] = {"ok": False, "error": f"{type(e).__name__}: {e}",
+                         "pausa_cuota": {"proveedor": e.proveedor, "reanudar_en": e.reanudar_en}}
         except (PermissionError, proveedores.ErrorMiniatura, RuntimeError, ValueError) as e:
             salida[p] = {"ok": False, "error": f"{type(e).__name__}: {e}"}
     # Variantes de proveedores manuales sin importar: marca en estado.json (el panel espera, no da error).
@@ -286,7 +301,8 @@ def generar_variantes(carpeta: str | Path, n: int, proveedor: str | None = None,
             trabajos.append((i, conceptos[i - 1]["prompt"] + SUFIJO, d / f".fondo_nuevo_{num(i):02d}.png"))
         try:
             if lote > 1:
-                infos = prov.generar_lote([(p, t) for _, p, t in trabajos], aspecto)
+                with fragmentos.con_registro(carpeta, f"miniatura ({nombre})"):
+                    infos = prov.generar_lote([(p, t) for _, p, t in trabajos], aspecto)
             else:
                 infos = [prov.generar(trabajos[0][1], trabajos[0][2], aspecto)]
         except proveedores.LimiteChatGPT as e:  # límite de uso: se para aquí, lo hecho queda guardado

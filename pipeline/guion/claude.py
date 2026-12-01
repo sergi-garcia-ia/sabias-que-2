@@ -23,7 +23,9 @@ import tempfile
 import time
 from pathlib import Path
 
+from pipeline import agentes, fragmentos
 from pipeline.config import clave
+from pipeline.cuota import PausaCuota, reanudar_de_texto
 
 BACKENDS = ("cli", "api")
 MODELO_API_POR_DEFECTO = "claude-opus-5-5"
@@ -60,8 +62,21 @@ class ErrorGuion(RuntimeError):
     """La generación del guion ha fallado."""
 
 
-class LimiteClaude(ErrorGuion):
-    """Se ha llegado al límite de uso de la suscripción: parar y reanudar más tarde."""
+class LimiteClaude(ErrorGuion, PausaCuota):
+    """Se ha llegado al límite de uso de la suscripción: se PAUSA y se reanuda más tarde (no es un error)."""
+
+    def __init__(self, mensaje: str, reanudar_en: float | None = None):
+        PausaCuota.__init__(self, mensaje, "claude", reanudar_en)
+
+
+def _reinicio_ventana(ventana: dict | None, maximo: float | None = None) -> float | None:
+    """Hora (epoch) a la que se reinicia la ventana que ha llegado al tope (la más tardía si hay varias)."""
+    horas = []
+    for v in ((ventana or {}).get("ventanas") or {}).values():
+        util, reinicio = v.get("utilization"), v.get("resetsAt")
+        if reinicio and (maximo is None or (util is not None and util >= maximo)):
+            horas.append(float(reinicio))
+    return max(horas) if horas else None
 
 
 def backend_configurado() -> str:
@@ -139,6 +154,24 @@ def _guardar_uso(info: dict) -> None:
         pass
 
 
+def leer_uso() -> dict:
+    """Última lectura guardada de la ventana de uso ({} si no hay)."""
+    try:
+        return json.loads(ARCHIVO_USO.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def delta_ventana(antes: dict | None, despues: dict | None, ventana: str = "five_hour") -> float | None:
+    """Cuánto ha subido la ventana entre dos lecturas de la MISMA ventana (mismo resetsAt). Ojo: la ventana es
+    compartida, así que incluye lo que gasten a la vez otros agentes; sirve como media, no como dato exacto."""
+    a = ((antes or {}).get("ventanas") or {}).get(ventana) or {}
+    d = ((despues or {}).get("ventanas") or {}).get(ventana) or {}
+    if a.get("utilization") is None or d.get("utilization") is None or a.get("resetsAt") != d.get("resetsAt"):
+        return None
+    return round(max(0.0, d["utilization"] - a["utilization"]), 4)
+
+
 def comprobar_ventana() -> None:
     """Antes de llamar: si la última lectura de la ventana superaba el máximo y aún no se ha
     reiniciado, para sin llamar (así no se gasta más de lo permitido)."""
@@ -154,7 +187,7 @@ def comprobar_ventana() -> None:
             raise LimiteClaude(
                 f"La ventana de uso de Claude ({nombre}) iba por el {util:.0%} y el máximo es el "
                 f"{maximo:.0%}. No se llama a Claude hasta que se reinicie (hacia las {hora}). "
-                "Luego vuelve a lanzar con --carpeta para reutilizar la misma carpeta.")
+                "Luego vuelve a lanzar con --carpeta para reutilizar la misma carpeta.", reanudar_en=reinicio)
 
 
 def _leer_ventana(evento: dict) -> dict | None:
@@ -228,7 +261,13 @@ def llamar_cli(sistema: str, usuario: str, modelo: str | None = None, esfuerzo: 
     """Una llamada a `claude -p`. herramientas="" = ninguna; "WebSearch,WebFetch" para verificar.
     Devuelve (objeto estructurado, info, salida cruda). info["traza"] trae búsquedas, páginas
     leídas, URLs vistas y la lectura de la ventana de uso."""
+    with agentes.agente("claude", sistema[:60]):
+        return _llamar_cli(sistema, usuario, modelo, esfuerzo, esquema, herramientas, max_turnos, timeout)
+
+
+def _llamar_cli(sistema, usuario, modelo, esfuerzo, esquema, herramientas, max_turnos, timeout):
     comprobar_ventana()
+    uso_antes = leer_uso()
     esfuerzo = esfuerzo or os.getenv("CLAUDE_EFFORT") or ESFUERZO_POR_DEFECTO
     modelo = modelo or os.getenv("CLAUDE_MODEL") or None
     cmd = [ruta_cli(), "-p", "--output-format", "stream-json", "--verbose",
@@ -263,7 +302,9 @@ def llamar_cli(sistema: str, usuario: str, modelo: str | None = None, esfuerzo: 
             raise LimiteClaude(
                 "Se ha alcanzado el límite de uso de la suscripción de Claude (ventana compartida). "
                 "No se reintenta: espera a que se reinicie la ventana y vuelve a lanzar con --carpeta "
-                f"para reutilizar la misma carpeta. Detalle: {texto}")
+                f"para reutilizar la misma carpeta. Detalle: {texto}",
+                reanudar_en=_reinicio_ventana(traza["ventana"], uso_maximo()) or _reinicio_ventana(traza["ventana"])
+                or reanudar_de_texto(texto))
         if isinstance(datos, dict) and datos.get("subtype") == "error_max_turns":
             raise ErrorGuion(f"Claude ha agotado el máximo de {max_turnos} turnos sin terminar. "
                              "Sube el máximo o vuelve a lanzarlo más tarde.")
@@ -293,6 +334,10 @@ def llamar_cli(sistema: str, usuario: str, modelo: str | None = None, esfuerzo: 
         **_tokens_cli(datos),
         "traza": traza,
     }
+    delta = delta_ventana(uso_antes, traza["ventana"])
+    if delta is not None:
+        info["uso_ventana_delta_5h"] = delta
+    fragmentos.anotar_llamada("claude", sistema, usuario, info)
     return res, info, salida
 
 

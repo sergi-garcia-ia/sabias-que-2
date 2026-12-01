@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <!-- personaje: heinrich · pose: de pie, tres cuartos a la derecha, hacha pequeña colgando de la mano derecha · caras: neutro,miedo,triste -->
+  <!-- Heinrich Schmidt, leñador de Hof. Altura 60→915 = 855 u ≈ 4,5 cabezas. Contorno 5 u, interior 2,5 u, tinta #030202. -->
+  <defs>
+    <clipPath id="hei-clip-cara"><circle cx="400" cy="172" r="82"/></clipPath>
+    <clipPath id="hei-clip-torso"><path d="M332,300 L468,300 L494,640 L306,640 Z"/></clipPath>
+    <clipPath id="hei-clip-gorro"><path d="M318,128 Q312,60 400,58 Q488,60 482,128 Z"/></clipPath>
+    <clipPath id="hei-clip-borde"><path d="M306,112 Q400,96 494,112 L496,138 Q400,124 304,138 Z"/></clipPath>
+    <clipPath id="hei-clip-barba"><path d="M321,150 Q322,238 418,240 Q484,236 479,150 L496,138 L500,170 L490,182 L498,206 L484,214 L488,240 L468,244 L466,268 L446,262 L438,288 L420,272 L404,292 L392,270 L372,282 L366,258 L344,256 L342,232 L322,222 L324,200 L310,190 L314,166 L304,140 Z"/></clipPath>
+  </defs>
+
+  <!-- Brazo izquierdo (detrás, lado derecho del espectador): manga de lana oliva -->
+  <g id="brazo_izq" data-pivot="458,318">
+    <path d="M458,318 Q498,420 506,540" fill="none" stroke="#030202" stroke-width="50" stroke-linecap="round"/>
+    <path d="M458,318 Q498,420 506,540" fill="none" stroke="#5D5841" stroke-width="40" stroke-linecap="round"/>
+    <path d="M470,330 Q506,425 512,535" fill="none" stroke="#45422F" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g id="mano_izq" data-pivot="508,555">
+    <circle cx="508" cy="572" r="24" fill="#FCFCFC" stroke="#030202" stroke-width="5"/>
+    <ellipse cx="490" cy="560" rx="9" ry="14" transform="rotate(30 490 560)" fill="#FCFCFC" stroke="#030202" stroke-width="4"/>
+    <path d="M498,582 L497,594 M508,584 L508,597 M518,582 L519,593" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Piernas: calzas pardas y botas -->
+  <g id="pierna_der" data-pivot="368,560">
+    <path d="M368,560 L362,872" stroke="#030202" stroke-width="54" stroke-linecap="round"/>
+    <path d="M368,560 L362,872" stroke="#6C513B" stroke-width="44" stroke-linecap="round"/>
+    <path d="M380,565 L375,868" stroke="#54402F" stroke-width="14"/>
+    <path d="M330,880 Q330,858 356,856 L392,856 Q396,880 392,912 L318,912 Q310,892 330,880 Z" fill="#60483A" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M336,872 L390,872" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="pierna_izq" data-pivot="432,560">
+    <path d="M432,560 L438,872" stroke="#030202" stroke-width="54" stroke-linecap="round"/>
+    <path d="M432,560 L438,872" stroke="#6C513B" stroke-width="44" stroke-linecap="round"/>
+    <path d="M444,565 L450,868" stroke="#54402F" stroke-width="14"/>
+    <path d="M410,856 L446,856 Q472,858 472,880 Q492,892 484,912 L410,912 Q404,880 410,856 Z" fill="#60483A" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M412,872 L466,872" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Torso: túnica de lana oliva hasta la rodilla, cinturón de cuerda -->
+  <g id="torso" data-pivot="400,560">
+    <path d="M332,300 L468,300 L494,640 L306,640 Z" fill="#5D5841"/>
+    <g clip-path="url(#hei-clip-torso)"><path d="M432,300 L510,300 L510,650 L458,650 Q452,460 432,300 Z" fill="#45422F"/></g>
+    <path d="M332,300 L468,300 L494,640 L306,640 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M378,302 L400,352 L422,302" fill="none" stroke="#030202" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M350,505 L338,632 M398,505 L398,634 M446,505 L462,632 M370,330 L366,420" fill="none" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M318,480 Q400,494 482,480" fill="none" stroke="#030202" stroke-width="17" stroke-linecap="round"/>
+    <path d="M318,480 Q400,494 482,480" fill="none" stroke="#A08A62" stroke-width="10" stroke-linecap="round"/>
+    <path d="M332,478 L338,487 M352,480 L358,489 M372,482 L378,491 M412,483 L418,492 M432,482 L438,491 M452,481 L458,490 M470,479 L476,488" stroke="#030202" stroke-width="2" stroke-linecap="round"/>
+    <path d="M388,490 L380,540 M396,490 L400,534" fill="none" stroke="#030202" stroke-width="10" stroke-linecap="round"/>
+    <path d="M388,490 L380,540 M396,490 L400,534" fill="none" stroke="#A08A62" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="392" cy="489" r="9" fill="#A08A62" stroke="#030202" stroke-width="3"/>
+  </g>
+
+  <!-- Brazo derecho (delante, lado izquierdo del espectador) -->
+  <g id="brazo_der" data-pivot="342,318">
+    <path d="M342,318 Q302,430 300,540" fill="none" stroke="#030202" stroke-width="50" stroke-linecap="round"/>
+    <path d="M342,318 Q302,430 300,540" fill="none" stroke="#5D5841" stroke-width="40" stroke-linecap="round"/>
+    <path d="M330,335 Q292,430 292,530" fill="none" stroke="#45422F" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+  <!-- Hacha pequeña de leñador colgando de la mano derecha, cabeza abajo -->
+  <g id="hacha" data-pivot="300,566">
+    <path d="M302,552 L290,812" stroke="#030202" stroke-width="20" stroke-linecap="round"/>
+    <path d="M302,552 L290,812" stroke="#7A6046" stroke-width="11" stroke-linecap="round"/>
+    <path d="M305,570 L295,806" stroke="#5C4733" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M286,776 L258,766 Q242,800 254,836 L284,818 Z" fill="#8A8A84" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M284,800 L284,818 L254,836 Q248,818 250,806 Z" fill="#6E6E69"/>
+    <path d="M286,776 L258,766 Q242,800 254,836 L284,818 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="281" y="772" width="20" height="50" rx="4" fill="#6E6E69" stroke="#030202" stroke-width="4"/>
+  </g>
+
+  <!-- Mano derecha: guante blanco, 4 dedos, agarra el mango -->
+  <g id="mano_der" data-pivot="300,555">
+    <circle cx="300" cy="572" r="24" fill="#FCFCFC" stroke="#030202" stroke-width="5"/>
+    <ellipse cx="320" cy="560" rx="9" ry="14" transform="rotate(-30 320 560)" fill="#FCFCFC" stroke="#030202" stroke-width="4"/>
+    <path d="M288,566 L312,566 M287,576 L313,576 M290,586 L310,586" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cabeza: cara blanca, barba castaña dentada, gorro de lana pardo -->
+  <g id="cabeza" data-pivot="400,290">
+    <circle cx="400" cy="172" r="82" fill="#FCFCFC"/>
+    <g clip-path="url(#hei-clip-cara)"><circle cx="418" cy="190" r="82" fill="#D7D6D4"/><circle cx="392" cy="164" r="80" fill="#FCFCFC"/></g>
+    <circle cx="400" cy="172" r="82" fill="none" stroke="#030202" stroke-width="5"/>
+
+    <g id="barba">
+      <path d="M321,150 Q322,238 418,240 Q484,236 479,150 L496,138 L500,170 L490,182 L498,206 L484,214 L488,240 L468,244 L466,268 L446,262 L438,288 L420,272 L404,292 L392,270 L372,282 L366,258 L344,256 L342,232 L322,222 L324,200 L310,190 L314,166 L304,140 Z" fill="#4E3D34"/>
+      <g clip-path="url(#hei-clip-barba)"><path d="M440,230 Q480,226 486,150 L520,150 L520,300 L420,300 Z" fill="#3A2D26"/></g>
+      <path d="M321,150 Q322,238 418,240 Q484,236 479,150 L496,138 L500,170 L490,182 L498,206 L484,214 L488,240 L468,244 L466,268 L446,262 L438,288 L420,272 L404,292 L392,270 L372,282 L366,258 L344,256 L342,232 L322,222 L324,200 L310,190 L314,166 L304,140 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M340,214 L352,240 M372,246 L380,266 M404,252 L404,276 M436,250 L432,272 M466,224 L458,244 M318,180 L330,200" fill="none" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+
+    <g id="cara_neutro">
+      <ellipse cx="386" cy="172" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="442" cy="172" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M372,149 L398,149 M430,149 L456,149" stroke="#030202" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M432,182 Q422,188 430,196" stroke="#030202" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M405,214 L431,214" stroke="#030202" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="cara_miedo" display="none">
+      <ellipse cx="386" cy="172" rx="6" ry="8" fill="#030202"/>
+      <ellipse cx="442" cy="172" rx="6" ry="8" fill="#030202"/>
+      <path d="M371,145 L398,138 M457,145 L430,138" stroke="#030202" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M432,182 Q422,188 430,196" stroke="#030202" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="418" cy="218" rx="9" ry="10" fill="#CB8A8A" stroke="#030202" stroke-width="3"/>
+    </g>
+    <g id="cara_triste" display="none">
+      <ellipse cx="386" cy="174" rx="6.5" ry="8.5" fill="#030202"/>
+      <ellipse cx="442" cy="174" rx="6.5" ry="8.5" fill="#030202"/>
+      <path d="M372,154 L398,144 M456,154 L430,144" stroke="#030202" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M432,184 Q422,190 430,198" stroke="#030202" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M405,220 Q418,210 431,220" stroke="#030202" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <g id="gorro">
+      <path d="M318,128 Q312,60 400,58 Q488,60 482,128 Z" fill="#826E50"/>
+      <g clip-path="url(#hei-clip-gorro)"><path d="M440,58 Q478,80 470,130 L500,130 L500,50 Z" fill="#6C513B"/></g>
+      <path d="M318,128 Q312,60 400,58 Q488,60 482,128 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M360,72 Q352,92 354,112 M410,62 Q414,88 412,110" fill="none" stroke="#030202" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M306,112 Q400,96 494,112 L496,138 Q400,124 304,138 Z" fill="#6C513B"/>
+      <g clip-path="url(#hei-clip-borde)"><path d="M452,90 L520,90 L520,150 L456,150 Z" fill="#54402F"/></g>
+      <path d="M306,112 Q400,96 494,112 L496,138 Q400,124 304,138 Z" fill="none" stroke="#030202" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M330,108 L328,132 M356,104 L355,129 M382,101 L382,126 M408,101 L408,125 M434,102 L435,126 M460,105 L462,129" stroke="#030202" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
