@@ -17,6 +17,10 @@ voz:
   # Buscar voces: python -m pipeline.voz --voces --idioma es --acento peninsular
 
 estilo: realista                         # debe existir en estilos/registro.yaml
+                                         # estilos visuales guardados (con visual.yaml y referencias):
+                                         #   plastilina  diorama de plastilina en stop-motion
+                                         #   tilt_shift  foto tilt-shift, el mundo como una maqueta
+                                         # (para ellos, imágenes con Nano Banana Lite en Flow: miniatura_proveedor: nanobanana_flow)
 
 # --- Reglas del canal (todas opcionales; si no pones una, no se aplica) ---
 reglas:
@@ -26,7 +30,13 @@ reglas:
   frase_cierre: ""                       # frase fija al final de cada vídeo ("" = ninguna)
   subtitulos_quemados: false             # true = subtítulos dentro del vídeo; false = solo .srt aparte
   formato_miniatura: "16:9"              # 16:9 (vídeo normal) o 9:16 (shorts)
-  etiquetas_fijas: []                    # etiquetas que se añaden siempre a cada vídeo
+  etiquetas_fijas: []                    # etiquetas que se añaden siempre a cada vídeo (van primero; total ≤ 500 caracteres)
+  miniatura_proveedor: chatgpt           # IA de la miniatura principal: chatgpt (suscripción, gratis); grok = API de pago (--confirmar); local = sin IA
+  miniatura_variantes: 10                # variantes por IA para elegir (por defecto 10), cada una con un estilo distinto
+  miniatura_proveedores: [grok_imagine_web, chatgpt, nanobanana_flow]   # IAs de las variantes (esta es la lista por defecto)
+                                         #   grok_imagine_web y nanobanana_flow: web (suscripción), prompts_*.md + importar/
+                                         #   chatgpt: Codex con la suscripción · grok: API de pago (--confirmar)
+  # miniatura_estilo_extra: "muted earthy colors"   # opcional: se añade al prompt de la imagen (en inglés)
   extra: {}                              # cualquier otra regla propia del canal (clave: valor)
                                          # ej. palabras_por_minuto: 140  (ritmo de locución para calcular
                                          # la longitud del guion; si no se pone, 150)

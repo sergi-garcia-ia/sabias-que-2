@@ -26,6 +26,9 @@ reglas:
   frase_cierre: "Y tú, ¿habrías sobrevivido en esa época? Te leo en los comentarios."
   subtitulos_quemados: false
   formato_miniatura: "16:9"
+  miniatura_proveedor: chatgpt           # principal: ChatGPT con la suscripción (gratis); «grok» (API, ~0,04 USD, --confirmar) solo como alternativa
+  miniatura_variantes: 10                # 10 por IA para elegir, siempre (Sergi, 2026-12-01)
+  miniatura_proveedores: [grok_imagine_web, chatgpt, nanobanana_flow]
   etiquetas_fijas:
     - historia
     - curiosidades históricas

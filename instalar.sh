@@ -82,3 +82,4 @@ paso "Comprobación del entorno"
 "$VPY" "$RAIZ/pipeline/comprobar_entorno.py" || fallo "La comprobación encontró algo imprescindible que falta (mira la lista de arriba)."
 
 printf '\nListo. Para usar el entorno en esta terminal: source .venv/bin/activate\n'
+printf 'Panel web local: .venv/bin/python -m panel   (http://127.0.0.1:8765)\n'

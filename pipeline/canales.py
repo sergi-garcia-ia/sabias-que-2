@@ -25,6 +25,7 @@ REGLAS_POR_DEFECTO = {
     "subtitulos_quemados": False,
     "formato_miniatura": "16:9",
     "etiquetas_fijas": [],
+    "miniatura_variantes": 10,
     "extra": {},
 }
 
@@ -93,6 +94,19 @@ def validar_canal(datos, canal_id: str = "?") -> dict:
             errores.append(f"«reglas.{lista}» debe ser una lista")
     if "subtitulos_quemados" in reglas and not isinstance(reglas["subtitulos_quemados"], bool):
         errores.append("«reglas.subtitulos_quemados» debe ser true o false")
+    if "miniatura_variantes" in reglas and not (isinstance(reglas["miniatura_variantes"], int)
+                                                and 1 <= reglas["miniatura_variantes"] <= 30):
+        errores.append("«reglas.miniatura_variantes» debe ser un número entre 1 y 30")
+    if "miniatura_proveedores" in reglas:
+        from pipeline.miniatura.proveedores import PROVEEDORES
+        lista = reglas["miniatura_proveedores"]
+        if not isinstance(lista, list) or not lista:
+            errores.append("«reglas.miniatura_proveedores» debe ser una lista, p. ej. [grok_imagine_web, chatgpt]")
+        else:
+            malos = [str(x) for x in lista if str(x).lower() not in PROVEEDORES]
+            if malos:
+                errores.append(f"«reglas.miniatura_proveedores»: no existe {', '.join(malos)}. "
+                               f"Disponibles: {', '.join(PROVEEDORES)}")
     if "extra" in reglas and not isinstance(reglas["extra"], dict):
         errores.append("«reglas.extra» debe ser un diccionario (clave: valor)")
 

@@ -101,6 +101,14 @@ def _entorno_cli() -> dict:
     return env
 
 
+def _tokens_cli(datos: dict) -> dict:
+    """Tokens que informa Claude Code en su JSON (para el desglose de costes; con la suscripción no se pagan)."""
+    uso = datos.get("usage") if isinstance(datos.get("usage"), dict) else {}
+    entrada = sum(int(uso.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    salida = int(uso.get("output_tokens") or 0)
+    return {"tokens_entrada": entrada, "tokens_salida": salida} if (entrada or salida) else {}
+
+
 def _modelo_de_respuesta(datos: dict) -> str | None:
     uso = datos.get("modelUsage")
     if isinstance(uso, dict) and uso:
@@ -282,6 +290,7 @@ def llamar_cli(sistema: str, usuario: str, modelo: str | None = None, esfuerzo: 
         "coste_usd_orientativo": datos.get("total_cost_usd"),
         "duracion_s": duracion,
         "turnos": datos.get("num_turns"),
+        **_tokens_cli(datos),
         "traza": traza,
     }
     return res, info, salida

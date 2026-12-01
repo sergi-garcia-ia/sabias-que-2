@@ -1,0 +1,25 @@
+# Estilo visual «plastilina»: diorama de plastilina en stop-motion (claymation).
+# Nació de la idea 21 de la lluvia de ideas del verdugo (Nano Banana Lite en Flow, 2026-12-01), que a Sergi le encantó.
+# Es genérico: sirve para cualquier tema; la escena concreta va en {escena} (en inglés).
+nombre: plastilina
+descripcion: >-
+  Diorama de plastilina hecho a mano, como una película de stop-motion: figuras y decorados de plastilina con huellas
+  de dedos visibles, maqueta artesanal, luz suave de estudio, poca profundidad de campo y colores cálidos apagados.
+resumen_ingles: "claymation stop-motion diorama with handmade plasticine figures"   # para prompts cortos (ficha/miniatura)
+prompt_base: >-
+  Claymation stop-motion diorama, 16:9 landscape. {escena}, made of handmade plasticine figures and props with visible
+  fingerprints and tool marks in the clay, miniature handcrafted set with small detailed buildings and objects,
+  soft studio lighting, shallow depth of field, warm muted colours. No text, no letters, no watermark.
+negativo: >-
+  text, letters, captions, watermark, photorealistic humans, CGI plastic sheen, glossy 3D render look, gore,
+  harsh flash lighting, oversaturated neon colours
+notas:
+  - "Personajes: describe ropa y gesto (plain dark clothes, holding a sword…); la plastilina suaviza la violencia, mejor que gore explícito."
+  - "Mantener la misma paleta (cálida apagada) y la misma luz de estudio en todas las escenas del vídeo para que parezca una sola película."
+  - "Para miniaturas, el pipeline añade solo «sujeto a la derecha, tercio izquierdo oscuro y vacío»."
+  - "Movimiento (vídeo): planos fijos o paneos lentos; queda bien a 12 fps de stop-motion."
+formato: "16:9"
+proveedor_recomendado: nanobanana_flow     # Nano Banana Lite en Flow (0 puntos), importado a mano
+proveedores_alternativos: [grok, chatgpt]  # si hace falta hacerlo por script
+referencias:
+  - referencias/fondo_21.png               # verdugo en una plazuela de Núremberg en miniatura

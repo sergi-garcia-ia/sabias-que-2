@@ -3,3 +3,4 @@
 python-dotenv>=1.0,<2
 PyYAML>=6.0,<7
 anthropic>=2.0,<3   # solo para CLAUDE_BACKEND=api (alternativa opcional a Claude Code)
+Pillow>=10,<12      # miniatura (composición del texto y fondo local)

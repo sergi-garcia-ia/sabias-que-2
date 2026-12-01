@@ -1,0 +1,25 @@
+# Estilo visual «tilt_shift»: fotografía tilt-shift que hace que el mundo real parezca una maqueta.
+# Nació de la idea 28 de la lluvia de ideas del verdugo (Nano Banana Lite en Flow, 2026-12-01), que a Sergi le encantó.
+# Es genérico: sirve para cualquier tema; la escena concreta va en {escena} (en inglés).
+nombre: tilt_shift
+descripcion: >-
+  Fotografía tilt-shift de «mundo en miniatura»: escenas vistas desde muy arriba que parecen maquetas de juguete,
+  con desenfoque fuerte arriba y abajo, colores saturados y luz de última hora de la tarde.
+resumen_ingles: "tilt-shift miniature photography, looks like a tiny scale model"
+prompt_base: >-
+  Tilt-shift miniature photography, 16:9 landscape. {escena}, seen from high above so the whole scene looks like a tiny
+  scale model with toy-like people and buildings, strong selective focus with heavy blur at top and bottom,
+  saturated toy-like colours, warm late afternoon sun with long soft shadows. No text, no letters, no watermark.
+negativo: >-
+  text, letters, signs with readable words, watermark, close-up faces, eye-level camera, flat even focus,
+  gore, night scenes without light
+notas:
+  - "Funciona con escenas amplias (plazas, mercados, puertos, batallas, ciudades); no con primeros planos."
+  - "La cámara siempre alta y en picado; el punto de foco en una franja horizontal del centro."
+  - "Para miniaturas, el pipeline añade solo «sujeto a la derecha, tercio izquierdo oscuro y vacío»."
+  - "Movimiento (vídeo): timelapse o paneos lentos laterales refuerzan el efecto maqueta."
+formato: "16:9"
+proveedor_recomendado: nanobanana_flow
+proveedores_alternativos: [grok, chatgpt]
+referencias:
+  - referencias/fondo_28.png               # mercado de Núremberg como maqueta

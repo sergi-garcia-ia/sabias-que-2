@@ -5,6 +5,10 @@
 # Se puede ejecutar todas las veces que quieras: no rompe nada de lo ya hecho.
 # Nota: este archivo se guarda en UTF-8 con BOM para que Windows PowerShell 5.1 lea bien los acentos.
 
+# Opciones: -Autoarranque (deja el panel web siempre en marcha al iniciar sesión, sin preguntar)
+#           -SinAutoarranque (no lo pregunta ni lo instala)
+param([switch]$Autoarranque, [switch]$SinAutoarranque)
+
 $ErrorActionPreference = 'Stop'
 Set-Location -Path $PSScriptRoot
 $Raiz = $PSScriptRoot
@@ -111,3 +115,18 @@ if ($LASTEXITCODE -ne 0) { Fallo 'La comprobación encontró algo imprescindible
 
 Write-Host "`nListo. Para usar el entorno en esta terminal: .\.venv\Scripts\Activate.ps1"
 Write-Host '(si PowerShell no deja activarlo, usa directamente .\.venv\Scripts\python.exe)'
+Write-Host 'Panel web local: .\.venv\Scripts\python -m panel   (http://127.0.0.1:8765)'
+
+# 7) Panel web siempre en marcha (opcional): tarea programada de tu usuario, sin administrador
+if (-not $SinAutoarranque) {
+    $Respuesta = 'n'
+    if ($Autoarranque) { $Respuesta = 's' }
+    else { $Respuesta = Read-Host "`n¿Quieres que el panel web (http://127.0.0.1:8765) arranque solo al iniciar sesión? (s/N)" }
+    if ($Respuesta -match '^(s|si|sí|y|yes)$') {
+        Paso 'Panel web siempre en marcha'
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Raiz 'panel\instalar_autoarranque.ps1')
+        if ($LASTEXITCODE -ne 0) { Aviso 'No se pudo crear el arranque automático del panel (mira el mensaje de arriba).' }
+    } else {
+        Write-Host '  (Para dejarlo siempre en marcha más tarde: powershell -ExecutionPolicy Bypass -File panel\instalar_autoarranque.ps1)'
+    }
+}

@@ -21,12 +21,15 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PYTHON_MINIMO = (3, 10)
 # nombre en requirements.txt -> módulo que se importa
-PAQUETES = {"python-dotenv": "dotenv", "PyYAML": "yaml", "anthropic": "anthropic"}
+PAQUETES = {"python-dotenv": "dotenv", "PyYAML": "yaml", "anthropic": "anthropic", "Pillow": "PIL"}
 # Ajustes de .env que pueden ir vacíos a propósito (no son claves que falten)
 OPCIONALES = {"CLAUDE_BACKEND", "CLAUDE_CLI_PATH", "CLAUDE_OAUTH_TOKEN_FILE", "CLAUDE_MODEL",
               "CLAUDE_EFFORT", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "CLAUDE_USO_MAX",
               "CLAUDE_VERIF_EFFORT", "CLAUDE_VERIF_MAX_TURNOS", "CLAUDE_VERIF_MIN_BUSQUEDAS",
-              "CLAUDE_VERIF_MAX_BUSQUEDAS"}  # tienen valor por defecto o solo hacen falta con CLAUDE_BACKEND=api
+              "CLAUDE_VERIF_MAX_BUSQUEDAS", "CLAUDE_FICHA_EFFORT", "MINIATURA_PROVEEDOR",
+              "GEMINI_IMAGE_MODEL", "MINIATURA_FUENTE", "FICHA_FUENTES_EN_DESCRIPCION",
+              "GROK_IMAGE_MODEL", "CODEX_CLI_PATH",
+              "CODEX_HOME", "CODEX_MODEL", "CODEX_EFFORT", "CHATGPT_LOTE", "MINIATURA_MANUAL_DIR"}  # tienen valor por defecto o solo hacen falta con CLAUDE_BACKEND=api
 
 try:  # que los acentos no rompan en consolas antiguas de Windows
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

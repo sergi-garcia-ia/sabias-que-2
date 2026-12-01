@@ -15,6 +15,7 @@ ahora (comprobar_reutilizable). Si el archivo está intacto y las entradas son l
 import hashlib
 import json
 import re
+import sys
 import unicodedata
 from datetime import date, datetime
 from pathlib import Path
@@ -112,7 +113,17 @@ def marcar_paso(carpeta: Path, paso: str, hecho: bool = True, **extra) -> dict:
     estado = leer_estado(carpeta)
     estado["pasos"][paso] = {"hecho": hecho, "fecha": _ahora() if hecho else None, **extra}
     _guardar_estado(carpeta, estado)
+    _actualizar_costes(carpeta)
     return estado
+
+
+def _actualizar_costes(carpeta: Path) -> None:
+    """Recalcula costes.json/costes.md del vídeo (pipeline/costes.py). Nunca hace fallar el paso."""
+    try:
+        from pipeline import costes
+        costes.actualizar(Path(carpeta))
+    except Exception as e:  # noqa: BLE001
+        print(f"Aviso: no se pudo actualizar el desglose de costes ({type(e).__name__}: {e})", file=sys.stderr)
 
 
 def marcar_error(carpeta: Path, paso: str, motivos: list[str]) -> dict:
@@ -122,6 +133,21 @@ def marcar_error(carpeta: Path, paso: str, motivos: list[str]) -> dict:
     estado = leer_estado(carpeta)
     estado["pasos"][paso] = {"hecho": False, "fecha": _ahora(), "error": True, "motivos": list(motivos)}
     _guardar_estado(carpeta, estado)
+    _actualizar_costes(carpeta)  # un intento fallido de voz también gastó créditos
+    return estado
+
+
+def marcar_pendiente_importar(carpeta: Path, pendientes: dict) -> dict:
+    """Guarda en estado.json qué imágenes faltan por importar a mano (proveedores de navegador):
+    {"proveedor": {"faltan": N, "carpeta": "ruta donde dejar fondo_XX.png"}}. Vacío = no falta nada (se borra).
+    El panel lo enseña como «Esperando imágenes» en vez de como error. Devuelve el estado."""
+    estado = leer_estado(carpeta)
+    if pendientes:
+        estado["pendiente_importar"] = {k: dict(v) for k, v in pendientes.items()}
+    else:
+        estado.pop("pendiente_importar", None)
+    _guardar_estado(carpeta, estado)
+    _actualizar_costes(carpeta)
     return estado
 
 
@@ -173,3 +199,32 @@ def comprobar_reutilizable(carpeta_paso: Path, huella: dict | None, entradas: di
             else:
                 motivos.append(f"ha cambiado {nombre} ({guardadas.get(clave)} -> {valor})")
     return motivos
+
+
+def escribir_respetando_ediciones(ruta: Path, contenido: str, sha_escrito: str | None,
+                                  forzar: bool = False) -> tuple[str, str | None]:
+    """Escribe un archivo de texto que Sergi puede retocar a mano (descripción, etiquetas, subtítulos…).
+    Si ya existe y su sha256 no es el que escribió el programa la última vez (`sha_escrito`), se ha editado
+    a mano: NO se pisa (salvo forzar; entonces se guarda la versión editada como *.editado-<fecha>).
+    Devuelve (estado, sha) con estado «escrito», «igual» o «editado_a_mano»."""
+    ruta = Path(ruta)
+    nuevo = hashlib.sha256(contenido.encode("utf-8")).hexdigest()
+    if ruta.exists():
+        actual = sha256_archivo(ruta)
+        if actual == nuevo:
+            return "igual", nuevo
+        if actual != sha_escrito:
+            if not forzar:
+                return "editado_a_mano", sha_escrito
+            marca = datetime.now().strftime("%Y%m%d-%H%M%S")
+            ruta.rename(ruta.with_name(f"{ruta.stem}.editado-{marca}{ruta.suffix}"))
+    ruta.write_bytes(contenido.encode("utf-8"))  # bytes: mismo sha en Windows y Linux (sin \r\n)
+    return "escrito", nuevo
+
+
+def ruta_legible(ruta: Path) -> str:
+    """Ruta relativa al proyecto si está dentro; si no, la absoluta."""
+    try:
+        return str(Path(ruta).resolve().relative_to(RAIZ))
+    except ValueError:
+        return str(ruta)

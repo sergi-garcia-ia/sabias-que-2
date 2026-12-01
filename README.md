@@ -92,8 +92,48 @@ La voz de cada canal va en `canales/<id>.yaml` (bloque `voz`). Para convertir el
 Revisa sola el audio (silencios, cortes, duración); si falla lo repite una vez y, si vuelve a fallar, para y avisa.
 Si el vídeo ya tiene una locución válida con el mismo texto y la misma voz, la reutiliza (0 créditos); `--forzar` la rehace. Detalles en `pipeline/voz/README.md`.
 
+## Ficha, miniatura y subtítulos
+Para dejar listo todo lo que hace falta para subir el vídeo a mano (no sube nada a YouTube):
+```
+.venv\Scripts\python -m pipeline.publicacion --carpeta salida\<canal>\<video>
+```
+Hace la ficha (`06_ficha/titulo.txt`, `descripcion.txt` sin adornos y `etiquetas.txt` de 500 caracteres como mucho,
+con Claude), la miniatura (`05_miniatura/miniatura.jpg`, 1280x720) y los subtítulos (`07_subtitulos/*.srt` y `.vtt`,
+gratis, desde la locución). Cada paso tiene también su comando (`pipeline.ficha`, `pipeline.miniatura`,
+`pipeline.subtitulos`); ver sus README. Además de la miniatura principal, hace siempre 10 variantes por IA
+(Grok Imagine web, ChatGPT y Nano Banana en Flow por defecto), cada una con un estilo distinto, con su hoja de
+contactos en `05_miniatura/variantes_<ia>/`. Las de la web se generan a mano con los prompts que deja
+(`prompts_*.md`) y se importan dejando los fondos en `importar/`. Se ajusta por canal con `reglas.miniatura_variantes`
+y `reglas.miniatura_proveedores`.
+
 ## Pruebas
 
 ```powershell
 .venv\Scripts\python -m unittest discover -s tests -v
 ```
+
+## Panel web local (cola de producción)
+
+```powershell
+.venv\Scripts\python -m panel            # abre http://127.0.0.1:8765 (solo este ordenador)
+.venv\Scripts\python -m panel --puerto 8766 --no-abrir
+```
+Muestra los canales, crea vídeos nuevos (uno o varios a la vez, de cualquier canal) y enseña la cola con la etapa
+de cada uno (guion, verificación, voz, montaje, miniatura/ficha, listo); se actualiza sola. Los vídeos lanzados
+pasan por los pasos en orden, con un máximo en paralelo (PANEL_MAX_PARALELO en .env, por defecto 1, o desde el
+panel). Los pasos de pago (voz) solo corren si marcas «aprobar pasos de pago»; si no, el vídeo queda en
+«esperando aprobación». Si un vídeo falla queda en ERROR con el motivo y los demás siguen; al reintentar o relanzar
+(también tras cerrar el panel, que lo deja «interrumpido») sigue desde el primer paso sin terminar. Ver panel/.
+
+## Costes por vídeo y gasto
+
+```powershell
+.venv\Scripts\python -m pipeline.costes                     # desglose del último vídeo (por fase y total)
+.venv\Scripts\python -m pipeline.costes --canal prueba      # el último de un canal; --video <carpeta> uno concreto
+.venv\Scripts\python -m pipeline.gastos                     # «Gasto 7 días» y «Gasto 30 días» por canal y fase
+```
+Cada paso deja en la carpeta del vídeo `costes.md` (para leer) y `costes.json`. Lo incluido en las suscripciones
+(Claude Code, ChatGPT, Flow, Grok web) sale a 0 € con el uso apuntado; lo reutilizado, a 0. La voz de ai33 va en
+créditos medidos con el saldo (en € solo si pones OPENSPEAKER_EUR_POR_CREDITO); los dólares se pasan a euros con
+USD_EUR. `pipeline.gastos` avisa de los gastos que no encajan con lo normal y el panel para la cola hasta revisarlos.
+Panel siempre en marcha en Windows: `powershell -ExecutionPolicy Bypass -File panel\instalar_autoarranque.ps1`.
