@@ -1,0 +1,3 @@
+# Finales de línea fijos para que los instaladores funcionen en cada sistema
+*.sh  text eol=lf
+*.ps1 text eol=crlf

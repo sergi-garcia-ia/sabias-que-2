@@ -1,2 +1,4 @@
-python-dotenv>=1.0
-PyYAML>=6.0
+# Dependencias de Python del proyecto. Las instala instalar.ps1 / instalar.sh dentro de .venv.
+# Rango compatible: acepta correcciones dentro de la misma versión mayor, evita saltos que rompan.
+python-dotenv>=1.0,<2
+PyYAML>=6.0,<7
