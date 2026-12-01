@@ -1,4 +1,4 @@
-"""python -m pipeline.voz --carpeta salida/<canal>/<video> [--estimar | --confirmar]
+"""python -m pipeline.voz --carpeta salida/<canal>/<video> [--estimar | --confirmar] [--forzar]
    python -m pipeline.voz --voces [--idioma es] [--acento peninsular] [--genero male]"""
 import argparse
 import sys
@@ -16,6 +16,8 @@ def main(argv=None) -> int:
     p.add_argument("--carpeta", help="carpeta del vídeo (salida/<canal>/<fecha>_<titulo>)")
     p.add_argument("--estimar", action="store_true", help="solo calcula caracteres, duración y créditos (no gasta)")
     p.add_argument("--confirmar", action="store_true", help="genera de verdad (gasta créditos de OpenSpeaker)")
+    p.add_argument("--forzar", action="store_true",
+                   help="regenera aunque haya una locución válida (gasta; necesita --confirmar). La anterior se guarda como *.anterior-<fecha>")
     p.add_argument("--sin-whatsapp", action="store_true", help="si falla, avisar solo por pantalla")
     p.add_argument("--voces", action="store_true", help="lista voces de OpenSpeaker (no gasta)")
     p.add_argument("--idioma", default="es")
@@ -39,21 +41,36 @@ def main(argv=None) -> int:
         e = estimar(a.carpeta)
         print(f"Texto: {e['origen']} | {e['caracteres']} caracteres, {e['palabras']} palabras, {e['trozos']} trozo(s)")
         print(f"Voz: {e['voz']['voice_id']} ({e['voz']['modelo']}, velocidad {e['voz']['velocidad']})")
-        print(f"Duración estimada: ~{e['duracion_estimada_s'] / 60:.1f} min | créditos estimados: ~{e['creditos_por_intento']} "
-              f"por intento, máximo ~{e['creditos_maximo']} con el reintento")
+        reutilizar = e["reutilizable"] and not a.forzar
+        if not reutilizar:
+            print(f"Duración estimada: ~{e['duracion_estimada_s'] / 60:.1f} min | créditos estimados: "
+                  f"~{e['creditos_por_intento']} por intento, máximo ~{e['creditos_maximo']} con el reintento")
         for x in e["avisos"]:
             print(f"AVISO: {x}")
-        if a.estimar or not a.confirmar:
-            if not a.confirmar:
-                print("\nNo se ha generado nada. Para generar (gasta créditos) añade --confirmar.")
+        if reutilizar:
+            print("Hay una locución válida para este texto y esta voz: se reutiliza (0 créditos).")
+        elif e["hay_anterior"] or a.forzar:
+            motivos = ["se ha pedido --forzar"] if a.forzar else e["motivos_regenerar"]
+            print("Hay que generar una locución nueva: " + "; ".join(motivos))
+        if a.estimar:
             return 0
-        print("Generando la locución con OpenSpeaker…", flush=True)
-        r = generar_locucion(a.carpeta, confirmado=True, avisar_whatsapp=not a.sin_whatsapp)
+        if not reutilizar and not a.confirmar:
+            print("\nNo se ha generado nada. Para generar (gasta créditos) añade --confirmar.")
+            return 0
+        if not reutilizar:
+            print("Generando la locución con OpenSpeaker…", flush=True)
+        r = generar_locucion(a.carpeta, confirmado=a.confirmar, avisar_whatsapp=not a.sin_whatsapp, forzar=a.forzar)
     except LocucionFallida:
         return 3
     except (ErrorOpenSpeaker, ValueError, RuntimeError, FileNotFoundError, PermissionError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
+    if r["reutilizada"]:
+        m = r["meta"]
+        print(f"Reutilizando locución válida (0 créditos): {r['audio'].relative_to(RAIZ)}")
+        print(f"Generada el {m.get('generado')} | duración {m.get('duracion_s', 0) / 60:.2f} min | "
+              f"sha256 {m['huella']['sha256'][:12]}… comprobado")
+        return 0
     m = r["meta"]
     ult = m["intentos"][-1]
     print(f"Locución aceptada: {r['audio'].relative_to(RAIZ)}")

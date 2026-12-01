@@ -254,5 +254,152 @@ class PruebasLocucion(Base):
         self.assertEqual(cli.llamadas, [])
 
 
+class PruebasReutilizar(Base):
+    """Nunca pagar la voz dos veces: se reutiliza la locución válida salvo que algo haya cambiado."""
+
+    def generar_buena(self):
+        cli = ClienteFalso(self.tmp, [{}])
+        r = generar_locucion(self.carpeta, cliente=cli, confirmado=True)
+        self.assertFalse(r["reutilizada"])
+        self.assertEqual(len(cli.llamadas), 1)
+        return r
+
+    def meta(self):
+        return json.loads((self.carpeta / "02_audio" / "locucion.json").read_text(encoding="utf-8"))
+
+    def test_guarda_huella_al_generar(self):
+        self.generar_buena()
+        h = self.meta()["huella"]
+        self.assertEqual(h["archivo"], "locucion.mp3")
+        self.assertEqual(h["sha256"], video.sha256_archivo(self.carpeta / "02_audio" / "locucion.mp3"))
+        self.assertEqual(h["entradas"]["voz"], "elevenlabs_prueba")
+        self.assertEqual(h["entradas"]["texto_sha256"], video.sha256_texto(limpiar_texto(GUION)))
+
+    def test_reutiliza_sin_llamar_a_openspeaker_ni_confirmar(self):
+        self.generar_buena()
+        cli = ClienteFalso(self.tmp, [{}])
+        sha = self.meta()["huella"]["sha256"]
+        r = generar_locucion(self.carpeta, cliente=cli)          # sin confirmado: no hace falta
+        self.assertTrue(r["reutilizada"])
+        self.assertEqual(r["creditos_gastados"], 0)
+        self.assertEqual(cli.llamadas, [])
+        self.assertEqual(video.sha256_archivo(r["audio"]), sha)  # el audio no se toca
+        paso = self.estado()["pasos"]["audio"]
+        self.assertTrue(paso["hecho"])
+        self.assertTrue(paso["reutilizada"])
+        self.assertTrue(paso["fecha"])
+        self.assertEqual(len(self.meta()["reutilizaciones"]), 1)
+        self.assertEqual(locutor.estimar(self.carpeta)["reutilizable"], True)
+
+    def _regenera(self, motivo):
+        cli = ClienteFalso(self.tmp, [{}])
+        with self.assertRaises(PermissionError) as ctx:          # sin --confirmar no gasta, y dice por qué
+            generar_locucion(self.carpeta, cliente=cli)
+        self.assertIn(motivo, str(ctx.exception))
+        self.assertEqual(cli.llamadas, [])
+        self.assertIn(motivo, " ".join(locutor.estimar(self.carpeta)["motivos_regenerar"]))
+        r = generar_locucion(self.carpeta, cliente=cli, confirmado=True)
+        self.assertFalse(r["reutilizada"])
+        self.assertEqual(len(cli.llamadas), 1)
+        self.assertIn(motivo, " ".join(r["meta"]["motivo_generacion"]))
+        self.assertNotIn("reutilizada", self.estado()["pasos"]["audio"])
+        return r
+
+    def test_regenera_si_cambia_el_texto(self):
+        self.generar_buena()
+        g = self.carpeta / "01_guion" / "guion_verificado.md"
+        g.write_text(g.read_text(encoding="utf-8").replace("murallas", "torres", 1), encoding="utf-8")
+        self._regenera("el texto ha cambiado")
+
+    def test_espacios_o_markdown_no_cuentan_como_cambio(self):
+        self.generar_buena()
+        g = self.carpeta / "01_guion" / "guion_verificado.md"
+        g.write_text("# Título\n\n" + g.read_text(encoding="utf-8").replace(". ", ".  ") + "\n\n", encoding="utf-8")
+        self.assertTrue(generar_locucion(self.carpeta, cliente=ClienteFalso(self.tmp, [{}]))["reutilizada"])
+
+    def test_regenera_si_cambia_la_voz(self):
+        self.generar_buena()
+        locutor.cargar_canal.return_value = {"id": "prueba", "voz": dict(VOZ, id="elevenlabs_otra"), "reglas": {}}
+        self._regenera("ha cambiado la voz")
+
+    def test_regenera_si_cambia_la_velocidad(self):
+        self.generar_buena()
+        locutor.cargar_canal.return_value = {"id": "prueba", "voz": dict(VOZ, velocidad=1.1), "reglas": {}}
+        cli = ClienteFalso(self.tmp, [{}])
+        with self.assertRaises(PermissionError) as ctx:
+            generar_locucion(self.carpeta, cliente=cli)
+        self.assertIn("velocidad", str(ctx.exception))
+
+    def test_regenera_si_la_ultima_no_paso_el_control(self):
+        cli = ClienteFalso(self.tmp, [{"factor": 0.5}])
+        with self.assertRaises(LocucionFallida):
+            generar_locucion(self.carpeta, cliente=cli, confirmado=True, avisar_whatsapp=False)
+        self._regenera("no pasó el control")
+
+    def test_regenera_si_falta_el_archivo(self):
+        self.generar_buena()
+        (self.carpeta / "02_audio" / "locucion.mp3").unlink()
+        self._regenera("falta el archivo")
+
+    def test_regenera_si_el_archivo_esta_danado(self):
+        self.generar_buena()
+        a = self.carpeta / "02_audio" / "locucion.mp3"
+        datos = bytearray(a.read_bytes())
+        datos[len(datos) // 2] ^= 0xFF                            # mismo tamaño, contenido distinto
+        a.write_bytes(bytes(datos))
+        self._regenera("sha256")
+
+    def test_regenera_si_el_archivo_cambia_de_tamano(self):
+        self.generar_buena()
+        a = self.carpeta / "02_audio" / "locucion.mp3"
+        a.write_bytes(a.read_bytes()[:1000])
+        self._regenera("tamaño")
+
+    def test_forzar_regenera_y_guarda_la_anterior(self):
+        self.generar_buena()
+        sha_viejo = self.meta()["huella"]["sha256"]
+        cli = ClienteFalso(self.tmp, [{}])
+        with self.assertRaises(PermissionError):                  # --forzar también exige --confirmar
+            generar_locucion(self.carpeta, cliente=cli, forzar=True)
+        self.assertEqual(cli.llamadas, [])
+        r = generar_locucion(self.carpeta, cliente=cli, confirmado=True, forzar=True)
+        self.assertFalse(r["reutilizada"])
+        self.assertEqual(len(cli.llamadas), 1)
+        anteriores = list((self.carpeta / "02_audio").glob("locucion.anterior-*.mp3"))
+        self.assertEqual(len(anteriores), 1)
+        self.assertEqual(video.sha256_archivo(anteriores[0]), sha_viejo)
+        self.assertTrue(list((self.carpeta / "02_audio").glob("locucion.anterior-*.json")))
+
+    def test_locucion_antigua_sin_huella_se_rellena_y_reutiliza(self):
+        self.generar_buena()
+        m = self.meta()
+        del m["huella"]
+        (self.carpeta / "02_audio" / "locucion.json").write_text(json.dumps(m), encoding="utf-8")
+        cli = ClienteFalso(self.tmp, [{}])
+        r = generar_locucion(self.carpeta, cliente=cli)
+        self.assertTrue(r["reutilizada"])
+        self.assertEqual(cli.llamadas, [])
+        self.assertTrue(self.meta()["huella"]["rellenada"])
+
+    def test_locucion_antigua_que_no_cuadra_no_se_reutiliza(self):
+        self.generar_buena()
+        m = self.meta()
+        del m["huella"]
+        m["duracion_s"] = m["duracion_s"] + 30                    # el mp3 no es el que se apuntó
+        (self.carpeta / "02_audio" / "locucion.json").write_text(json.dumps(m), encoding="utf-8")
+        self._regenera("no hay huella")
+
+
+class PruebasHuella(unittest.TestCase):
+    def test_comprobar_reutilizable_generico(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = Path(d) / "x.bin"
+            a.write_bytes(b"hola")
+            h = video.huella_resultado(a, {"texto_sha256": "abc", "voz": "v1"})
+            self.assertEqual(video.comprobar_reutilizable(Path(d), h, {"texto_sha256": "abc", "voz": "v1"}), [])
+            self.assertTrue(video.comprobar_reutilizable(Path(d), h, {"texto_sha256": "abd", "voz": "v1"}))
+            self.assertTrue(video.comprobar_reutilizable(Path(d), None, {}))
+
+
 if __name__ == "__main__":
     unittest.main()

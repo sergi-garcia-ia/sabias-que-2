@@ -12,6 +12,10 @@ Uso:  from pipeline.voz import generar_locucion
   locucion.json (voz, modelo, caracteres, créditos, duraciones, control de calidad por intento),
   texto_locucion.txt (lo que se envió) y transcripcion.json (palabras con tiempos, si la hay).
 Gasta créditos de OpenSpeaker: solo con confirmado=True (en la terminal, --confirmar).
+
+Reutilización: antes de llamar a OpenSpeaker se mira si 02_audio/locucion.mp3 ya es válida (pasó el control,
+archivo intacto según su sha256, mismo texto y misma voz/modelo/velocidad). Si lo es, se reutiliza (0 créditos)
+aunque se relance todo el proceso. forzar=True (--forzar) la rehace a propósito; la anterior queda como *.anterior-<fecha>.
 """
 from __future__ import annotations
 
@@ -27,7 +31,8 @@ from pipeline.voz.alertas import avisar
 from pipeline.voz.openspeaker import ClienteOpenSpeaker, ErrorOpenSpeaker
 from pipeline.voz.texto import contar_palabras_habladas, dividir_en_trozos, limpiar_texto
 from pipeline.canales import CanalInvalido, cargar_canal
-from pipeline.video import leer_estado, marcar_error, marcar_paso
+from pipeline.video import (comprobar_reutilizable, huella_resultado, leer_estado, marcar_error, marcar_paso,
+                            sha256_texto)
 
 MAX_INTENTOS = 2                       # el primero + un reintento automático
 MAX_CARACTERES_POR_DEFECTO = 20000     # OpenSpeaker admite 1.000.000; trozos más cortos = control por trozo
@@ -87,6 +92,63 @@ def canal_actual(estado: dict) -> dict:
         return estado.get("config_canal") or {}
 
 
+def entradas_locucion(texto: str, v: dict) -> dict:
+    """Lo que, si cambia, obliga a generar otra locución."""
+    return {"texto_sha256": sha256_texto(texto), "voz": v["voice_id"], "modelo": v["modelo"],
+            "velocidad": float(v["velocidad"])}
+
+
+def _leer_meta(dir_audio: Path) -> dict | None:
+    try:
+        return json.loads((dir_audio / "locucion.json").read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def _guardar_meta(dir_audio: Path, meta: dict) -> None:
+    (dir_audio / "locucion.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _rellenar_huella(dir_audio: Path, meta: dict) -> dict | None:
+    """Locuciones generadas antes de existir la huella: si pasaron el control y el mp3 dura lo mismo que se
+    apuntó, se calcula su huella con el texto enviado (texto_locucion.txt) y la voz apuntada."""
+    audio, texto_env = dir_audio / "locucion.mp3", dir_audio / "texto_locucion.txt"
+    if not (meta.get("aceptado") and audio.is_file() and texto_env.is_file() and meta.get("duracion_s")):
+        return None
+    try:
+        if abs(calidad.duracion_audio(audio) - float(meta["duracion_s"])) > 0.1:
+            return None
+    except RuntimeError:
+        return None
+    entradas = {"texto_sha256": sha256_texto(texto_env.read_text(encoding="utf-8")), "voz": meta.get("voz"),
+                "modelo": meta.get("modelo"), "velocidad": float(meta.get("velocidad", 1.0))}
+    return {**huella_resultado(audio, entradas), "rellenada": True}
+
+
+def revisar_existente(carpeta: Path, texto: str, v: dict, guardar: bool = True) -> dict:
+    """¿Se puede reutilizar la locución guardada? {"reutilizable", "motivos", "hay_anterior", "meta"}."""
+    dir_audio = Path(carpeta) / "02_audio"
+    meta = _leer_meta(dir_audio)
+    hay = meta is not None or (dir_audio / "locucion.mp3").exists()
+    if not hay:
+        return {"reutilizable": False, "motivos": ["no hay ninguna locución anterior"], "hay_anterior": False,
+                "meta": None}
+    if meta is None:
+        return {"reutilizable": False, "motivos": ["falta locucion.json (no consta que pasara el control)"],
+                "hay_anterior": True, "meta": None}
+    if not meta.get("aceptado"):
+        return {"reutilizable": False, "motivos": ["la última locución no pasó el control de calidad"],
+                "hay_anterior": True, "meta": meta}
+    huella = meta.get("huella")
+    if huella is None:
+        huella = _rellenar_huella(dir_audio, meta)
+        if huella and guardar:
+            meta["huella"] = huella
+            _guardar_meta(dir_audio, meta)
+    motivos = comprobar_reutilizable(dir_audio, huella, entradas_locucion(texto, v))
+    return {"reutilizable": not motivos, "motivos": motivos, "hay_anterior": True, "meta": meta}
+
+
 def estimar(carpeta: str | Path) -> dict:
     """Lo que costaría generar la locución, sin gastar nada."""
     carpeta = Path(carpeta).resolve()
@@ -95,7 +157,10 @@ def estimar(carpeta: str | Path) -> dict:
     v = ajustes_voz(canal)
     caracteres = len(texto)
     por_intento = caracteres * (CREDITOS_POR_CARACTER + (CREDITOS_TRANSCRIPCION_POR_CARACTER if v["transcripcion"] else 0))
+    rev = revisar_existente(carpeta, texto, v, guardar=False)
     return {"origen": origen, "avisos": avisos, "voz": v, "caracteres": caracteres,
+            "reutilizable": rev["reutilizable"], "motivos_regenerar": [] if rev["reutilizable"] else rev["motivos"],
+            "hay_anterior": rev["hay_anterior"],
             "palabras": contar_palabras_habladas(texto),
             "trozos": len(dividir_en_trozos(texto, _entero_env("VOZ_MAX_CARACTERES", MAX_CARACTERES_POR_DEFECTO))),
             "duracion_estimada_s": round(calidad.duracion_esperada(texto, v["palabras_por_minuto"], v["velocidad"])),
@@ -162,20 +227,36 @@ def _un_intento(cliente, trozos: list[str], v: dict, dir_audio: Path, n: int) ->
 
 
 def generar_locucion(carpeta: str | Path, cliente=None, confirmado: bool = False,
-                     avisar_whatsapp: bool = True) -> dict:
+                     avisar_whatsapp: bool = True, forzar: bool = False) -> dict:
+    """Devuelve {"carpeta", "audio", "meta", "reutilizada", "motivos_regenerar"}. Si ya hay una locución
+    válida para este texto y esta voz, la reutiliza sin llamar a OpenSpeaker (salvo forzar=True)."""
     carpeta = Path(carpeta).resolve()
     estado = leer_estado(carpeta)
     canal = canal_actual(estado)
     texto, origen, avisos = leer_texto(carpeta)
     v = ajustes_voz(canal)
+    dir_audio = carpeta / "02_audio"
+    if forzar:
+        motivos_regenerar = ["se ha pedido regenerarla (--forzar)"]
+    else:
+        rev = revisar_existente(carpeta, texto, v)
+        if rev["reutilizable"]:
+            meta = rev["meta"]
+            ahora = datetime.now().astimezone().isoformat(timespec="seconds")
+            meta.setdefault("reutilizaciones", []).append(ahora)
+            _guardar_meta(dir_audio, meta)
+            marcar_paso(carpeta, "audio", reutilizada=True, generada=meta.get("generado"))
+            return {"carpeta": carpeta, "audio": dir_audio / "locucion.mp3", "meta": meta, "reutilizada": True,
+                    "motivos_regenerar": [], "creditos_gastados": 0}
+        motivos_regenerar = rev["motivos"]
     if not confirmado:
-        raise PermissionError("Generar la locución gasta créditos de OpenSpeaker: hace falta confirmarlo "
-                              "(--confirmar en la terminal). Usa --estimar para ver el coste.")
+        raise PermissionError("Hay que generar la locución (" + "; ".join(motivos_regenerar) + ") y eso gasta "
+                              "créditos de OpenSpeaker: hace falta confirmarlo (--confirmar en la terminal). "
+                              "Usa --estimar para ver el coste.")
     cliente = cliente or ClienteOpenSpeaker()
     umbrales = calidad.Umbrales.desde_env()
     trozos = dividir_en_trozos(texto, _entero_env("VOZ_MAX_CARACTERES", MAX_CARACTERES_POR_DEFECTO))
 
-    dir_audio = carpeta / "02_audio"
     dir_audio.mkdir(exist_ok=True)
     (dir_audio / "texto_locucion.txt").write_text(texto + "\n", encoding="utf-8")
     marca = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -229,8 +310,10 @@ def generar_locucion(carpeta: str | Path, cliente=None, confirmado: bool = False
         "creditos_restantes": intentos[-1].get("creditos_despues"),
         "umbrales": umbrales.__dict__, "intentos": intentos, "aceptado": buena is not None,
     }
+    meta["motivo_generacion"] = motivos_regenerar
     if buena:
         meta["duracion_s"] = intentos[-1]["medidas"]["duracion_s"]
+        meta["huella"] = huella_resultado(dir_audio / "locucion.mp3", entradas_locucion(texto, v))
         if buena["palabras"]:
             (dir_audio / "transcripcion.json").write_text(json.dumps(
                 {"texto": buena["transcripcion"], "palabras": buena["palabras"]}, ensure_ascii=False, indent=1),
@@ -239,7 +322,8 @@ def generar_locucion(carpeta: str | Path, cliente=None, confirmado: bool = False
 
     if buena:
         marcar_paso(carpeta, "audio")
-        return {"carpeta": carpeta, "audio": dir_audio / "locucion.mp3", "meta": meta}
+        return {"carpeta": carpeta, "audio": dir_audio / "locucion.mp3", "meta": meta, "reutilizada": False,
+                "motivos_regenerar": motivos_regenerar, "creditos_gastados": meta["creditos_gastados_total"]}
     motivos = [f"Intento {i['intento']}: {f}" for i in intentos for f in i["fallos"]]
     marcar_error(carpeta, "audio", motivos)
     titulo = estado.get("titulo", carpeta.name)

@@ -7,7 +7,12 @@ salida/<canal>/<AAAA-MM-DD>_<titulo-corto>/
 Uso:  from pipeline.video import crear_carpeta_video, marcar_paso
       carpeta = crear_carpeta_video("prueba", "Cómo era vivir siendo verdugo")
       marcar_paso(carpeta, "guion")
+
+Reutilizar resultados (regla del proyecto, ver docs/DECISIONES.md): un paso que cuesta dinero o tiempo guarda
+en su .json la «huella» de lo que produjo (huella_resultado) y, antes de rehacerse, la compara con lo que pediría
+ahora (comprobar_reutilizable). Si el archivo está intacto y las entradas son las mismas, se reutiliza.
 """
+import hashlib
 import json
 import re
 import unicodedata
@@ -99,12 +104,13 @@ def _guardar_estado(carpeta: Path, estado: dict) -> None:
     tmp.replace(archivo)
 
 
-def marcar_paso(carpeta: Path, paso: str, hecho: bool = True) -> dict:
-    """Marca un paso como hecho (con fecha) o lo desmarca (hecho=False). Devuelve el estado."""
+def marcar_paso(carpeta: Path, paso: str, hecho: bool = True, **extra) -> dict:
+    """Marca un paso como hecho (con fecha) o lo desmarca (hecho=False). `extra` se guarda junto
+    (p. ej. reutilizada=True). Devuelve el estado."""
     if paso not in PASOS:
         raise ValueError(f"Paso «{paso}» desconocido. Pasos: {', '.join(PASOS)}")
     estado = leer_estado(carpeta)
-    estado["pasos"][paso] = {"hecho": hecho, "fecha": _ahora() if hecho else None}
+    estado["pasos"][paso] = {"hecho": hecho, "fecha": _ahora() if hecho else None, **extra}
     _guardar_estado(carpeta, estado)
     return estado
 
@@ -117,3 +123,53 @@ def marcar_error(carpeta: Path, paso: str, motivos: list[str]) -> dict:
     estado["pasos"][paso] = {"hecho": False, "fecha": _ahora(), "error": True, "motivos": list(motivos)}
     _guardar_estado(carpeta, estado)
     return estado
+
+
+# --- Reutilizar resultados ya pagados -------------------------------------------------------------
+
+def sha256_archivo(ruta: Path) -> str:
+    h = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for bloque in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def sha256_texto(texto: str) -> str:
+    """Huella de un texto, sin depender de espacios o saltos de línea sobrantes."""
+    return hashlib.sha256(" ".join(texto.split()).encode("utf-8")).hexdigest()
+
+
+def huella_resultado(archivo: Path, entradas: dict) -> dict:
+    """Lo que un paso guarda de su resultado para poder reutilizarlo: archivo, tamaño, sha256 y entradas
+    (lo que, si cambia, obliga a rehacerlo: huella del texto, voz, modelo…)."""
+    archivo = Path(archivo)
+    return {"archivo": archivo.name, "bytes": archivo.stat().st_size, "sha256": sha256_archivo(archivo),
+            "entradas": dict(entradas), "fecha": _ahora()}
+
+
+NOMBRES_ENTRADAS = {"texto_sha256": "el texto", "voz": "la voz", "modelo": "el modelo de voz",
+                    "velocidad": "la velocidad"}
+
+
+def comprobar_reutilizable(carpeta_paso: Path, huella: dict | None, entradas: dict) -> list[str]:
+    """Motivos por los que NO se puede reutilizar el resultado guardado ([] = se puede)."""
+    if not huella:
+        return ["no hay huella del resultado anterior"]
+    archivo = Path(carpeta_paso) / huella.get("archivo", "")
+    if not huella.get("archivo") or not archivo.is_file():
+        return [f"falta el archivo {huella.get('archivo') or '(sin nombre)'}"]
+    motivos = []
+    if archivo.stat().st_size != huella.get("bytes"):
+        motivos.append(f"{archivo.name} ha cambiado de tamaño (dañado o sustituido)")
+    elif sha256_archivo(archivo) != huella.get("sha256"):
+        motivos.append(f"{archivo.name} no coincide con su huella sha256 (dañado o sustituido)")
+    guardadas = huella.get("entradas") or {}
+    for clave, valor in entradas.items():
+        if guardadas.get(clave) != valor:
+            nombre = NOMBRES_ENTRADAS.get(clave, clave)
+            if clave == "texto_sha256":
+                motivos.append("el texto ha cambiado desde que se generó")
+            else:
+                motivos.append(f"ha cambiado {nombre} ({guardadas.get(clave)} -> {valor})")
+    return motivos

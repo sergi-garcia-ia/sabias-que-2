@@ -87,9 +87,10 @@ o elimina lo que no se puede confirmar y deja `guion_verificado.md` y un informe
 La voz de cada canal va en `canales/<id>.yaml` (bloque `voz`). Para convertir el guion verificado en audio con OpenSpeaker (ai33):
 ```
 .venv\Scripts\python -m pipeline.voz --carpeta salida\<canal>\<video> --estimar     # coste, no gasta
-.venv\Scripts\python -m pipeline.voz --carpeta salida\<canal>\<video> --confirmar   # genera
+.venv\Scripts\python -m pipeline.voz --carpeta salida\<canal>\<video> --confirmar   # genera (o reutiliza)
 ```
-Revisa sola el audio (silencios, cortes, duración); si falla lo repite una vez y, si vuelve a fallar, para y avisa. Detalles en `pipeline/voz/README.md`.
+Revisa sola el audio (silencios, cortes, duración); si falla lo repite una vez y, si vuelve a fallar, para y avisa.
+Si el vídeo ya tiene una locución válida con el mismo texto y la misma voz, la reutiliza (0 créditos); `--forzar` la rehace. Detalles en `pipeline/voz/README.md`.
 
 ## Pruebas
 

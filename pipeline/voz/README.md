@@ -4,7 +4,9 @@ Convierte el guion verificado de un vídeo en audio, lo revisa automáticamente 
 
 ```
 python -m pipeline.voz --carpeta salida/<canal>/<fecha>_<titulo> --estimar     # caracteres, duración y créditos (no gasta)
-python -m pipeline.voz --carpeta salida/<canal>/<fecha>_<titulo> --confirmar   # genera (gasta créditos)
+python -m pipeline.voz --carpeta salida/<canal>/<fecha>_<titulo>               # reutiliza la locución si es válida (0 créditos)
+python -m pipeline.voz --carpeta salida/<canal>/<fecha>_<titulo> --confirmar   # genera si hace falta (gasta créditos)
+python -m pipeline.voz --carpeta salida/<canal>/<fecha>_<titulo> --confirmar --forzar   # rehace a propósito
 python -m pipeline.voz --voces --idioma es --acento peninsular --genero male   # buscar voces (no gasta)
 ```
 
@@ -13,6 +15,21 @@ En `canales/<id>.yaml`, bloque `voz`: `proveedor: openspeaker`, `id` (voice_id d
 `elevenlabs_w5dVoIaN7PmYJH3s3f2r`), `modelo` (por defecto `eleven_multilingual_v2`), `velocidad` (0.5–1.5),
 `transcripcion` (true: pide la transcripción para detectar cortes) y, opcional, `palabras_por_minuto` (ritmo real de la voz).
 La voz se lee de la configuración **actual** del canal, así que cambiarla vale también para vídeos ya creados.
+
+## Reutilizar: nunca pagar la voz dos veces
+Antes de llamar a OpenSpeaker se mira si `02_audio/locucion.mp3` ya vale. Se reutiliza (mensaje
+«Reutilizando locución válida (0 créditos)», sin necesidad de `--confirmar`) solo si:
+- `locucion.json` dice que pasó el control de calidad;
+- el mp3 existe y su tamaño y su sha256 coinciden con los guardados (`huella` en `locucion.json`);
+- el texto que se diría hoy (guion limpio) es el mismo (sha256 del texto, sin contar espacios ni markdown);
+- la voz, el modelo y la velocidad del canal son los mismos.
+
+Si algo no cuadra, dice por qué hay que generarla («el texto ha cambiado…», «ha cambiado la voz…», «no coincide con
+su huella sha256…», «la última locución no pasó el control…») y sigue haciendo falta `--confirmar` para gastar.
+Al reutilizar, `estado.json` marca el paso `audio` con `reutilizada: true`, la fecha y cuándo se generó, y
+`locucion.json` apunta la fecha en `reutilizaciones`. `--forzar` (con `--confirmar`) la rehace a propósito y guarda
+la anterior como `locucion.anterior-<fecha>.mp3/.json`. Las locuciones generadas antes de existir la huella se
+aceptan si pasaron el control y el mp3 dura lo que se apuntó: se les calcula la huella (`rellenada: true`).
 
 ## Qué hace
 1. Lee `01_guion/guion_verificado.md` (si no existe, `guion.md` con aviso «SIN verificar»), quita markdown y acotaciones.
@@ -31,7 +48,7 @@ La voz se lee de la configuración **actual** del canal, así que cambiarla vale
 
 ## Archivos en 02_audio/
 - `locucion.mp3`: la locución aceptada.
-- `locucion.json`: voz, modelo, caracteres, créditos antes/después de cada intento, medidas y fallos del control.
+- `locucion.json`: voz, modelo, caracteres, créditos antes/después de cada intento, medidas y fallos del control, `huella` (sha256 del mp3 y de lo que se usó para generarlo) y `reutilizaciones`.
 - `transcripcion.json`: texto oído y palabras con sus tiempos (servirá para los subtítulos).
 - `texto_locucion.txt`: el texto exacto que se envió.
 - `locucion.fallido-N.mp3`: intentos rechazados, para escucharlos. Si se repite el paso, lo anterior se renombra a `*.anterior-<fecha>`.
