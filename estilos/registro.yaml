@@ -1,0 +1,9 @@
+# Registro central de estilos: nombre del estilo -> carpeta dentro de estilos/
+# Para añadir un estilo nuevo: crea estilos/<carpeta>/estilo.py con generar() y añade una línea aquí.
+# Cada canal solo indica «estilo: <nombre>» en su archivo de canales/.
+realista: realista
+tendencia: tendencia
+stickman: stickman
+documental: documental
+shorts: shorts
+testimonios: testimonios
