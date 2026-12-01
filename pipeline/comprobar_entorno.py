@@ -21,7 +21,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PYTHON_MINIMO = (3, 10)
 # nombre en requirements.txt -> módulo que se importa
-PAQUETES = {"python-dotenv": "dotenv", "PyYAML": "yaml"}
+PAQUETES = {"python-dotenv": "dotenv", "PyYAML": "yaml", "anthropic": "anthropic"}
+# Ajustes de .env que pueden ir vacíos a propósito (no son claves que falten)
+OPCIONALES = {"CLAUDE_BACKEND", "CLAUDE_CLI_PATH", "CLAUDE_OAUTH_TOKEN_FILE", "CLAUDE_MODEL",
+              "CLAUDE_EFFORT", "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "CLAUDE_USO_MAX",
+              "CLAUDE_VERIF_EFFORT", "CLAUDE_VERIF_MAX_TURNOS", "CLAUDE_VERIF_MIN_BUSQUEDAS",
+              "CLAUDE_VERIF_MAX_BUSQUEDAS"}  # tienen valor por defecto o solo hacen falta con CLAUDE_BACKEND=api
 
 try:  # que los acentos no rompan en consolas antiguas de Windows
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -119,11 +124,34 @@ def main() -> int:
         if plantilla.exists():
             esperadas = leer_claves(plantilla)
             reales = leer_claves(env)
+            esperadas = {n: v for n, v in esperadas.items() if n not in OPCIONALES}
             vacias = [n for n in esperadas if not reales.get(n)]
             rellenas = len(esperadas) - len(vacias)
             ok(f"{rellenas} de {len(esperadas)} claves rellenas")
             if vacias:
                 aviso("Claves vacías (rellénalas cuando vayas a usar ese servicio): " + ", ".join(vacias))
+
+    print("\nClaude (escribe los guiones)")
+    reales = leer_claves(env) if env.exists() else {}
+    backend = (reales.get("CLAUDE_BACKEND") or "cli").lower()
+    if backend == "api":
+        if reales.get("ANTHROPIC_API_KEY"):
+            ok("Vía api: ANTHROPIC_API_KEY rellena")
+        else:
+            aviso("CLAUDE_BACKEND=api pero ANTHROPIC_API_KEY está vacía")
+    else:
+        ruta = reales.get("CLAUDE_CLI_PATH") or "claude"
+        cli = shutil.which(ruta) or (str(Path.home() / ".local/bin/claude")
+                                     if not reales.get("CLAUDE_CLI_PATH") and (Path.home() / ".local/bin/claude").exists() else None)
+        if cli:
+            ok(f"Vía cli: Claude Code encontrado ({version_herramienta([cli, '--version'])})")
+        else:
+            aviso("No encuentro Claude Code (vía cli, la de por defecto). Instálalo: https://docs.anthropic.com/en/docs/claude-code o pon su ruta en CLAUDE_CLI_PATH")
+        token = Path(reales.get("CLAUDE_OAUTH_TOKEN_FILE") or "~/.secrets/claude_oauth_token").expanduser()
+        if token.is_file():
+            ok("Archivo de token de Claude Code presente (no se muestra)")
+        else:
+            ok("Sin archivo de token: se usará la sesión iniciada en Claude Code")
 
     print()
     if errores:

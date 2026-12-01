@@ -4,9 +4,15 @@ idioma: es
 nicho: "Historias históricas curiosas: cómo era vivir siendo… (verdugo, rey medieval, aguador, etc.)"
 
 voz:
-  proveedor: openspeaker
-  id: "PENDIENTE_ID_VOZ_OPENSPEAKER"     # <-- MARCADOR: sustituir por el id real de la voz
+  proveedor: openspeaker                 # ai33 / OpenSpeaker
+  id: "elevenlabs_w5dVoIaN7PmYJH3s3f2r"  # «Alejandro - Authoritative & Clear» (es-ES). PROVISIONAL hasta que Sergi elija
+  # alternativas (castellano, narración): elevenlabs_aEztrX9wYrarEghIKIPo (Guerrero - Deep),
+  #   elevenlabs_BsKnJiNFINLoFHTDzR0f (Alejandro - Old, Deep & Wise Storyteller, para historia),
+  #   elevenlabs_yqF7CKzPG3u26hazR5gW (Samuel - Natural Spanish Male),
+  #   elevenlabs_JOTxehNgF7mQ2jH1bMPp (Juanjo - Deep, Intimate), elevenlabs_SabfaM2og6ifuyTIULce (Daniel - Warm)
+  modelo: eleven_multilingual_v2
   velocidad: 1.0
+  transcripcion: true                    # pide la transcripción del audio para el control de calidad
 
 estilo: realista
 

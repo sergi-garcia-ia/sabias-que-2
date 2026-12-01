@@ -10,7 +10,11 @@ nicho: "Temática del canal"              # de qué van los vídeos, en una fras
 voz:
   proveedor: openspeaker                 # openspeaker | elevenlabs
   id: "PON_AQUI_EL_ID_DE_VOZ"            # id de la voz en ese proveedor
-  velocidad: 1.0                         # 1.0 = normal; 0.9 más lenta, 1.1 más rápida
+  velocidad: 1.0                         # 1.0 = normal; 0.9 más lenta, 1.1 más rápida (OpenSpeaker: 0.5–1.5)
+  modelo: eleven_multilingual_v2         # opcional; modelo de voz (el de por defecto va bien en español)
+  transcripcion: true                    # opcional; transcribe el audio para comprobar que no hay cortes
+  # palabras_por_minuto: 140             # opcional; ritmo real de esta voz (si no, el del canal o 150)
+  # Buscar voces: python -m pipeline.voz --voces --idioma es --acento peninsular
 
 estilo: realista                         # debe existir en estilos/registro.yaml
 
@@ -24,3 +28,5 @@ reglas:
   formato_miniatura: "16:9"              # 16:9 (vídeo normal) o 9:16 (shorts)
   etiquetas_fijas: []                    # etiquetas que se añaden siempre a cada vídeo
   extra: {}                              # cualquier otra regla propia del canal (clave: valor)
+                                         # ej. palabras_por_minuto: 140  (ritmo de locución para calcular
+                                         # la longitud del guion; si no se pone, 150)

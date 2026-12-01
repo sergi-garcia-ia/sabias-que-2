@@ -61,3 +61,38 @@ Muestra la versión de Python, si se usa `.venv`, los paquetes, ffmpeg, git y qu
 - Cada vídeo tiene su propia carpeta en `salida/<canal>/<fecha>_<titulo>/` con todos los
   archivos intermedios (ver `salida/README.md`). Crear una vacía:
   `.venv\Scripts\python -m pipeline.nuevo_video --canal prueba --titulo "Mi título"`.
+
+## Guion
+
+El guion de cada vídeo lo escribe **siempre Claude**, por defecto con **Claude Code y tu
+suscripción** (hace falta tener Claude Code instalado y con sesión iniciada; sin API de pago).
+La API de Anthropic es opcional (`CLAUDE_BACKEND=api` en `.env`). Crea la carpeta del vídeo y deja el guion y su
+metadata en `01_guion/` (ver `pipeline/guion/README.md`):
+
+```powershell
+.venv\Scripts\python -m pipeline.guion --canal prueba --titulo "Cómo era vivir siendo verdugo en la Edad Media" --minutos 5
+```
+
+## Verificación de datos
+
+Después del guion, Claude comprueba con búsquedas web cada nombre, fecha, cifra y hecho. Corrige
+o elimina lo que no se puede confirmar y deja `guion_verificado.md` y un informe
+`verificacion.md` en `01_guion/` (ver `pipeline/verificacion/README.md`):
+
+```powershell
+.venv\Scripts\python -m pipeline.verificacion --carpeta salida\prueba\<carpeta-del-video>
+```
+
+## Locución
+La voz de cada canal va en `canales/<id>.yaml` (bloque `voz`). Para convertir el guion verificado en audio con OpenSpeaker (ai33):
+```
+.venv\Scripts\python -m pipeline.voz --carpeta salida\<canal>\<video> --estimar     # coste, no gasta
+.venv\Scripts\python -m pipeline.voz --carpeta salida\<canal>\<video> --confirmar   # genera
+```
+Revisa sola el audio (silencios, cortes, duración); si falla lo repite una vez y, si vuelve a fallar, para y avisa. Detalles en `pipeline/voz/README.md`.
+
+## Pruebas
+
+```powershell
+.venv\Scripts\python -m unittest discover -s tests -v
+```

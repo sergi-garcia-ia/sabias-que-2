@@ -7,7 +7,8 @@ Aquí se guarda todo lo que genera el sistema. **No se sube a GitHub** (solo est
 
 ```
 salida/<canal>/<AAAA-MM-DD>_<titulo-corto>/
-    01_guion/        guion y su verificación de datos
+    01_guion/        guion.md, guion_meta.json, prompt.md, respuesta_cruda.txt y la verificación:
+                     guion_verificado.md, verificacion.md/.json, prompt_verificacion.md
     02_audio/        locución
     03_montaje/      archivos de montaje (imágenes, clips, proyecto del estilo)
     04_video/        vídeo final
@@ -37,3 +38,6 @@ el mismo título el mismo día, no se pisa: se añade `-2`, `-3`…
 - `pasos`: `guion`, `verificacion`, `audio`, `montaje`, `video`, `miniatura`, `ficha`,
   `subtitulos`, cada uno con `{"hecho": false, "fecha": null}`. Cada paso del pipeline lo marca
   al terminar con `pipeline.video.marcar_paso(carpeta, "<paso>")`.
+
+`salida/.uso_claude.json` guarda la última lectura de la ventana de uso de Claude (la usan el
+guion y la verificación para no pasar de `CLAUDE_USO_MAX`).

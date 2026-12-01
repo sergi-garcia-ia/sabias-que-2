@@ -2,3 +2,4 @@
 # Rango compatible: acepta correcciones dentro de la misma versión mayor, evita saltos que rompan.
 python-dotenv>=1.0,<2
 PyYAML>=6.0,<7
+anthropic>=2.0,<3   # solo para CLAUDE_BACKEND=api (alternativa opcional a Claude Code)

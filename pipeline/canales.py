@@ -16,6 +16,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 CARPETA_CANALES = RAIZ / "canales"
 
 PROVEEDORES_VOZ = ("openspeaker", "elevenlabs")
+MODELO_VOZ_POR_DEFECTO = "eleven_multilingual_v2"
 REGLAS_POR_DEFECTO = {
     "duracion_objetivo": None,
     "tono": None,
@@ -63,8 +64,16 @@ def validar_canal(datos, canal_id: str = "?") -> dict:
             )
         _texto(voz, "id", errores, "voz.")
         vel = voz.get("velocidad", 1.0)
-        if isinstance(vel, bool) or not isinstance(vel, (int, float)) or not 0.5 <= vel <= 2.0:
-            errores.append(f"«voz.velocidad» es «{vel}»; debe ser un número entre 0.5 y 2.0")
+        tope = 1.5 if voz.get("proveedor") == "openspeaker" else 2.0  # OpenSpeaker admite 0.5–1.5
+        if isinstance(vel, bool) or not isinstance(vel, (int, float)) or not 0.5 <= vel <= tope:
+            errores.append(f"«voz.velocidad» es «{vel}»; debe ser un número entre 0.5 y {tope}")
+        if "modelo" in voz and (not isinstance(voz["modelo"], str) or not voz["modelo"].strip()):
+            errores.append("«voz.modelo» debe ser un texto (p. ej. eleven_multilingual_v2)")
+        ppm = voz.get("palabras_por_minuto")
+        if ppm is not None and (isinstance(ppm, bool) or not isinstance(ppm, (int, float)) or not 60 <= ppm <= 300):
+            errores.append(f"«voz.palabras_por_minuto» es «{ppm}»; debe ser un número entre 60 y 300")
+        if "transcripcion" in voz and not isinstance(voz["transcripcion"], bool):
+            errores.append("«voz.transcripcion» debe ser true o false")
 
     estilo = datos.get("estilo")
     estilos = registro()
@@ -94,7 +103,8 @@ def validar_canal(datos, canal_id: str = "?") -> dict:
 
     canal = dict(datos)
     canal["id"] = canal_id
-    canal["voz"] = {**voz, "velocidad": voz.get("velocidad", 1.0)}
+    canal["voz"] = {"modelo": MODELO_VOZ_POR_DEFECTO, "transcripcion": True, "palabras_por_minuto": None,
+                    **voz, "velocidad": voz.get("velocidad", 1.0)}
     canal["reglas"] = {**REGLAS_POR_DEFECTO, **reglas}
     return canal
 

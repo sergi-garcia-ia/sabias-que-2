@@ -107,3 +107,13 @@ def marcar_paso(carpeta: Path, paso: str, hecho: bool = True) -> dict:
     estado["pasos"][paso] = {"hecho": hecho, "fecha": _ahora() if hecho else None}
     _guardar_estado(carpeta, estado)
     return estado
+
+
+def marcar_error(carpeta: Path, paso: str, motivos: list[str]) -> dict:
+    """Marca un paso como fallido (hecho=False, error=True) con los motivos. Devuelve el estado."""
+    if paso not in PASOS:
+        raise ValueError(f"Paso «{paso}» desconocido. Pasos: {', '.join(PASOS)}")
+    estado = leer_estado(carpeta)
+    estado["pasos"][paso] = {"hecho": False, "fecha": _ahora(), "error": True, "motivos": list(motivos)}
+    _guardar_estado(carpeta, estado)
+    return estado
