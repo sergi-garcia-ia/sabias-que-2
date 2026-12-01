@@ -1,0 +1,139 @@
+"""Configuración de canales: un archivo canales/<id>.yaml por canal.
+
+Uso:  from pipeline.canales import listar_canales, cargar_canal
+      canal = cargar_canal("prueba")
+Desde la terminal:  python -m pipeline.canales   (lista y valida todos los canales)
+Los archivos que empiezan por _ (como _plantilla.yaml) se ignoran.
+"""
+import sys
+from pathlib import Path
+
+import yaml
+
+from pipeline.estilos import registro
+
+RAIZ = Path(__file__).resolve().parent.parent
+CARPETA_CANALES = RAIZ / "canales"
+
+PROVEEDORES_VOZ = ("openspeaker", "elevenlabs")
+REGLAS_POR_DEFECTO = {
+    "duracion_objetivo": None,
+    "tono": None,
+    "palabras_prohibidas": [],
+    "frase_cierre": "",
+    "subtitulos_quemados": False,
+    "formato_miniatura": "16:9",
+    "etiquetas_fijas": [],
+    "extra": {},
+}
+
+
+class CanalInvalido(ValueError):
+    """La configuración de un canal no es válida."""
+
+
+def listar_canales() -> list[str]:
+    """Ids de todos los canales (nombre del archivo sin .yaml), sin los que empiezan por _."""
+    return sorted(
+        p.stem for p in CARPETA_CANALES.glob("*.yaml") if not p.name.startswith("_")
+    )
+
+
+def _texto(datos: dict, campo: str, errores: list, origen: str = "") -> None:
+    valor = datos.get(campo)
+    if not isinstance(valor, str) or not valor.strip():
+        errores.append(f"falta «{origen}{campo}» o está vacío")
+
+
+def validar_canal(datos, canal_id: str = "?") -> dict:
+    """Comprueba la configuración y devuelve una copia con las reglas por defecto rellenadas."""
+    if not isinstance(datos, dict):
+        raise CanalInvalido(f"Canal «{canal_id}»: el archivo está vacío o no es un diccionario YAML")
+    errores: list[str] = []
+    for campo in ("nombre", "idioma", "nicho"):
+        _texto(datos, campo, errores)
+
+    voz = datos.get("voz")
+    if not isinstance(voz, dict):
+        errores.append("falta «voz» (con proveedor, id y velocidad)")
+    else:
+        if voz.get("proveedor") not in PROVEEDORES_VOZ:
+            errores.append(
+                f"«voz.proveedor» es «{voz.get('proveedor')}»; debe ser uno de: {', '.join(PROVEEDORES_VOZ)}"
+            )
+        _texto(voz, "id", errores, "voz.")
+        vel = voz.get("velocidad", 1.0)
+        if isinstance(vel, bool) or not isinstance(vel, (int, float)) or not 0.5 <= vel <= 2.0:
+            errores.append(f"«voz.velocidad» es «{vel}»; debe ser un número entre 0.5 y 2.0")
+
+    estilo = datos.get("estilo")
+    estilos = registro()
+    if not estilo:
+        errores.append("falta «estilo»")
+    elif estilo not in estilos:
+        errores.append(
+            f"el estilo «{estilo}» no existe en estilos/registro.yaml. Disponibles: {', '.join(estilos)}"
+        )
+
+    reglas = datos.get("reglas") or {}
+    if not isinstance(reglas, dict):
+        errores.append("«reglas» debe ser un diccionario (clave: valor)")
+        reglas = {}
+    for lista in ("palabras_prohibidas", "etiquetas_fijas"):
+        if lista in reglas and not isinstance(reglas[lista], list):
+            errores.append(f"«reglas.{lista}» debe ser una lista")
+    if "subtitulos_quemados" in reglas and not isinstance(reglas["subtitulos_quemados"], bool):
+        errores.append("«reglas.subtitulos_quemados» debe ser true o false")
+    if "extra" in reglas and not isinstance(reglas["extra"], dict):
+        errores.append("«reglas.extra» debe ser un diccionario (clave: valor)")
+
+    if errores:
+        raise CanalInvalido(
+            f"Canal «{canal_id}» no válido (canales/{canal_id}.yaml):\n  - " + "\n  - ".join(errores)
+        )
+
+    canal = dict(datos)
+    canal["id"] = canal_id
+    canal["voz"] = {**voz, "velocidad": voz.get("velocidad", 1.0)}
+    canal["reglas"] = {**REGLAS_POR_DEFECTO, **reglas}
+    return canal
+
+
+def cargar_canal(canal_id: str) -> dict:
+    """Lee y valida canales/<canal_id>.yaml. Lanza CanalInvalido con un mensaje claro si algo falla."""
+    if canal_id.startswith("_"):
+        raise CanalInvalido(f"«{canal_id}» es una plantilla, no un canal")
+    archivo = CARPETA_CANALES / f"{canal_id}.yaml"
+    if not archivo.exists():
+        disponibles = ", ".join(listar_canales()) or "(ninguno)"
+        raise CanalInvalido(f"No existe el canal «{canal_id}» ({archivo.name}). Disponibles: {disponibles}")
+    try:
+        with open(archivo, encoding="utf-8") as f:
+            datos = yaml.safe_load(f)
+    except yaml.YAMLError as e:
+        raise CanalInvalido(f"Canal «{canal_id}»: el YAML tiene un error de formato:\n{e}") from e
+    return validar_canal(datos, canal_id)
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ids = listar_canales()
+    if not ids:
+        print("No hay canales en canales/ (copia canales/_plantilla.yaml como canales/<id>.yaml).")
+        return 1
+    fallos = 0
+    for canal_id in ids:
+        try:
+            c = cargar_canal(canal_id)
+            print(f"[OK]    {canal_id}: {c['nombre']} | {c['idioma']} | estilo {c['estilo']} | "
+                  f"voz {c['voz']['proveedor']}:{c['voz']['id']}")
+        except CanalInvalido as e:
+            fallos += 1
+            print(f"[ERROR] {e}")
+    print(f"\n{len(ids) - fallos} de {len(ids)} canales válidos.")
+    return 1 if fallos else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

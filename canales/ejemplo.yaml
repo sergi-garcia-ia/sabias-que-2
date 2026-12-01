@@ -1,6 +1,0 @@
-# Un archivo por canal. Copia este y cambia los valores.
-nombre: "¿Sabías que…? Ingenio"
-idioma: es
-nicho: curiosidades
-voz: ""        # id de voz (OpenSpeaker/ElevenLabs)
-estilo: realista   # una de las carpetas de estilos/

@@ -1,0 +1,26 @@
+# Plantilla de canal. Copia este archivo como canales/<id>.yaml (por ejemplo canales/ingenio.yaml).
+# El <id> es el nombre del archivo sin .yaml: minúsculas, números y guiones (ej. «historias-raras»).
+# Los archivos que empiezan por _ (como este) se ignoran.
+
+# --- Obligatorios ---
+nombre: "Nombre visible del canal"      # tal como aparece en YouTube
+idioma: es                               # código de idioma: es, en, ca, pt...
+nicho: "Temática del canal"              # de qué van los vídeos, en una frase
+
+voz:
+  proveedor: openspeaker                 # openspeaker | elevenlabs
+  id: "PON_AQUI_EL_ID_DE_VOZ"            # id de la voz en ese proveedor
+  velocidad: 1.0                         # 1.0 = normal; 0.9 más lenta, 1.1 más rápida
+
+estilo: realista                         # debe existir en estilos/registro.yaml
+
+# --- Reglas del canal (todas opcionales; si no pones una, no se aplica) ---
+reglas:
+  duracion_objetivo: "8-10 min"          # texto libre: «60 s», «8-10 min»...
+  tono: "Cercano, con humor suave"       # cómo debe sonar el guion
+  palabras_prohibidas: []                # palabras o expresiones que nunca deben salir
+  frase_cierre: ""                       # frase fija al final de cada vídeo ("" = ninguna)
+  subtitulos_quemados: false             # true = subtítulos dentro del vídeo; false = solo .srt aparte
+  formato_miniatura: "16:9"              # 16:9 (vídeo normal) o 9:16 (shorts)
+  etiquetas_fijas: []                    # etiquetas que se añaden siempre a cada vídeo
+  extra: {}                              # cualquier otra regla propia del canal (clave: valor)

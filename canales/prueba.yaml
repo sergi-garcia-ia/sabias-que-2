@@ -1,0 +1,29 @@
+# Canal de PRUEBA para comprobar el sistema. No publica nada.
+nombre: "Historias de otro tiempo (prueba)"
+idioma: es
+nicho: "Historias históricas curiosas: cómo era vivir siendo… (verdugo, rey medieval, aguador, etc.)"
+
+voz:
+  proveedor: openspeaker
+  id: "PENDIENTE_ID_VOZ_OPENSPEAKER"     # <-- MARCADOR: sustituir por el id real de la voz
+  velocidad: 1.0
+
+estilo: realista
+
+reglas:
+  duracion_objetivo: "8-10 min"
+  tono: "Narrativo y cercano, en segunda persona («imagina que eres…»), sin sensacionalismo"
+  palabras_prohibidas:
+    - "increíble"
+    - "no vas a creer"
+    - "brutal"
+  frase_cierre: "Y tú, ¿habrías sobrevivido en esa época? Te leo en los comentarios."
+  subtitulos_quemados: false
+  formato_miniatura: "16:9"
+  etiquetas_fijas:
+    - historia
+    - curiosidades históricas
+    - cómo era vivir
+  extra:
+    fuentes_minimas: 2                   # cada dato del guion con al menos 2 fuentes
+    epocas_preferidas: ["Edad Media", "Edad Moderna", "siglo XIX"]

@@ -53,3 +53,11 @@ que lo encuentre.
 
 Muestra la versión de Python, si se usa `.venv`, los paquetes, ffmpeg, git y qué claves de
 `.env` están vacías (nunca muestra los valores).
+
+## Canales y vídeos
+
+- Cada canal tiene su configuración en `canales/<id>.yaml` (ver `canales/README.md`).
+  Validarlos todos: `.venv\Scripts\python -m pipeline.canales` (Windows).
+- Cada vídeo tiene su propia carpeta en `salida/<canal>/<fecha>_<titulo>/` con todos los
+  archivos intermedios (ver `salida/README.md`). Crear una vacía:
+  `.venv\Scripts\python -m pipeline.nuevo_video --canal prueba --titulo "Mi título"`.

@@ -1,6 +1,7 @@
 # Vídeos y archivos de producción (pesados, no son código)
 salida/*
 !salida/.gitkeep
+!salida/README.md
 
 # Entorno virtual de Python
 .venv/
